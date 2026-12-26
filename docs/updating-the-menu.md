@@ -23,6 +23,10 @@ Best when updating once a week or when a new season starts.
    - **Homepage preview:** Up to 3 drinks with `"featuredOnHome": true` appear
      in the homepage **At the chaii bar** section.
    - **Optional price:** Fill in `"price": "$6.50"`. Leave `""` to hide price.
+   - **Optional photo (`imageKey`):** Matches a built-in drink photo in
+     `src/data/menu.ts` (`mango-masala`, `mystic-blue`, `masala-cold-foam`,
+     `classic-stovetop-masala`, `immunity-gold-latte`, `autumn-breeze-chaii`).
+     Omit it or leave unknown to fall back to the café trio photo.
 4. Click **Commit changes…** to `main`. GitHub Actions rebuilds and publishes
    the updated menu automatically in about a minute.
 

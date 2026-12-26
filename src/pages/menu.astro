@@ -1,10 +1,12 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Marquee from '../components/Marquee.astro';
 import Header from '../components/Header.astro';
 import Cityscape from '../components/Cityscape.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { menuData, getAllDrinks } from '../data/menu';
+import cafeDrinks from '../assets/cafe-drinks.png';
+import { menuData, getAllDrinks, drinkImageMap, getDrinkImage } from '../data/menu';
 
 const base = import.meta.env.BASE_URL;
 const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
@@ -14,6 +16,18 @@ const drinks = getAllDrinks();
 const pouringCount = drinks.filter((d) => d.pouringNow).length;
 const seasonalCount = drinks.filter((d) => !d.pouringNow).length;
 const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEvent.title}, ${currentEvent.address}`)}`;
+
+// Pre-optimize drink photos so live Google Sheet updates keep matching images.
+const optimizedDrinkImages: Record<string, { src: string; alt: string }> = {};
+for (const [key, entry] of Object.entries(drinkImageMap)) {
+  const opt = await getImage({ src: entry.img, width: 640, format: 'webp' });
+  optimizedDrinkImages[key] = { src: opt.src, alt: entry.alt };
+}
+for (const drink of drinks) {
+  const key = (drink.imageKey || drink.id).trim().toLowerCase();
+  const target = optimizedDrinkImages[key] || optimizedDrinkImages.default;
+  optimizedDrinkImages[drink.name.trim().toLowerCase()] = target;
+}
 ---
 
 <Base
@@ -31,24 +45,40 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
         <p class="menu-hero__eyebrow">{currentEvent.season}</p>
         <h1 class="menu-hero__title">At the chaii bar.</h1>
         <p class="menu-hero__lede">{currentEvent.note}</p>
+
+        <aside class="event-card" aria-label="Current event details">
+          <div class="event-card__text">
+            <p class="event-card__eyebrow">Next pouring</p>
+            <h2 class="event-card__title">{currentEvent.title}</h2>
+            <p class="event-card__meta">
+              <strong>{currentEvent.schedule}</strong> · {currentEvent.address}
+            </p>
+          </div>
+          <a
+            class="event-card__link"
+            href={mapsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Directions <span aria-hidden="true">↗</span>
+          </a>
+        </aside>
       </div>
 
-      <aside class="event-card" aria-label="Current event details">
-        <p class="event-card__eyebrow">Next pouring</p>
-        <h2 class="event-card__title">{currentEvent.title}</h2>
-        <p class="event-card__meta">
-          <strong>{currentEvent.schedule}</strong><br />
-          {currentEvent.address}
-        </p>
-        <a
-          class="event-card__link"
-          href={mapsHref}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Get directions <span aria-hidden="true">↗</span>
-        </a>
-      </aside>
+      <figure class="menu-hero__figure">
+        <Image
+          src={cafeDrinks}
+          alt="Three iced chaii drinks on terracotta: layered Mango Masala, vivid blue Mystic Blue with lime, and rose-topped Masala Cold Foam."
+          widths={[480, 768, 1100]}
+          sizes="(max-width: 900px) 92vw, 48vw"
+          loading="eager"
+          fetchpriority="high"
+          class="menu-hero__img"
+        />
+        <figcaption class="menu-hero__caption">
+          Mango Masala · Mystic Blue · Masala Cold Foam
+        </figcaption>
+      </figure>
     </div>
   </section>
 
@@ -56,6 +86,7 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
     class="menu-board section section--indigo"
     id="drinks"
     data-live-sheet-url={liveSheetCsvUrl}
+    data-drink-images={JSON.stringify(optimizedDrinkImages)}
   >
     <div class="wrap">
       <div class="menu-board__head">
@@ -79,36 +110,52 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
 
       <ol class="drinks-grid" role="list" id="drinks-grid">
         {
-          drinks.map((drink, idx) => (
-            <li
-              class="drink-card"
-              data-status={drink.pouringNow ? 'pouring' : 'seasonal'}
-            >
-              <div class="drink-card__badges">
-                {drink.pouringNow ? (
-                  <span class="badge badge--live">Pouring now</span>
-                ) : (
-                  <span class="badge badge--season">Seasonal · {drink.seasonTag}</span>
-                )}
-                {drink.served && <span class="badge badge--served">{drink.served}</span>}
-              </div>
+          drinks.map((drink, idx) => {
+            const media = getDrinkImage(drink);
+            return (
+              <li
+                class="drink-card"
+                data-status={drink.pouringNow ? 'pouring' : 'seasonal'}
+              >
+                <div class="drink-card__media">
+                  <Image
+                    src={media.img}
+                    alt={media.alt}
+                    widths={[320, 480, 680]}
+                    sizes="(max-width: 600px) 92vw, (max-width: 1000px) 46vw, 30vw"
+                    loading="lazy"
+                    class="drink-card__img"
+                  />
+                </div>
 
-              <div class="drink-card__heading">
-                <span class="drink-card__num" aria-hidden="true">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <h3 class="drink-card__name">{drink.name}</h3>
-              </div>
+                <div class="drink-card__body">
+                  <div class="drink-card__badges">
+                    {drink.pouringNow ? (
+                      <span class="badge badge--live">Pouring now</span>
+                    ) : (
+                      <span class="badge badge--season">Seasonal · {drink.seasonTag}</span>
+                    )}
+                    {drink.served && <span class="badge badge--served">{drink.served}</span>}
+                  </div>
 
-              <p class="drink-card__notes">{drink.notes}</p>
-              {drink.description && <p class="drink-card__desc">{drink.description}</p>}
+                  <div class="drink-card__heading">
+                    <span class="drink-card__num" aria-hidden="true">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <h3 class="drink-card__name">{drink.name}</h3>
+                  </div>
 
-              <div class="drink-card__foot">
-                <span class="drink-card__caffeine">{drink.caffeine}</span>
-                {drink.price && <span class="drink-card__price">{drink.price}</span>}
-              </div>
-            </li>
-          ))
+                  <p class="drink-card__notes">{drink.notes}</p>
+                  {drink.description && <p class="drink-card__desc">{drink.description}</p>}
+
+                  <div class="drink-card__foot">
+                    <span class="drink-card__caffeine">{drink.caffeine}</span>
+                    {drink.price && <span class="drink-card__price">{drink.price}</span>}
+                  </div>
+                </div>
+              </li>
+            );
+          })
         }
       </ol>
 
@@ -152,6 +199,13 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
   const emptyMsg = document.getElementById('drinks-empty');
   const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
   let currentFilter = 'all';
+
+  let imageMap: Record<string, { src: string; alt: string }> = {};
+  try {
+    imageMap = JSON.parse(board?.dataset.drinkImages || '{}');
+  } catch {
+    imageMap = {};
+  }
 
   function applyFilter(filter: string) {
     currentFilter = filter;
@@ -235,6 +289,22 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
     served: string;
     caffeine: string;
     price: string;
+    imageUrl: string;
+  }
+
+  function resolveSheetImage(drink: SheetDrink): { src: string; alt: string } | null {
+    const customUrl = drink.imageUrl.trim();
+    if (/^https:\/\//i.test(customUrl)) {
+      return { src: customUrl, alt: drink.name };
+    }
+    const byName = imageMap[drink.name.trim().toLowerCase()];
+    if (byName) return byName;
+    const slug = drink.name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    return imageMap[slug] || imageMap.default || null;
   }
 
   function renderDrinks(items: SheetDrink[]) {
@@ -245,6 +315,22 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
       const li = document.createElement('li');
       li.className = 'drink-card';
       li.dataset.status = drink.pouringNow ? 'pouring' : 'seasonal';
+
+      const mediaInfo = resolveSheetImage(drink);
+      if (mediaInfo) {
+        const media = document.createElement('div');
+        media.className = 'drink-card__media';
+        const img = document.createElement('img');
+        img.className = 'drink-card__img';
+        img.src = mediaInfo.src;
+        img.alt = mediaInfo.alt;
+        img.loading = 'lazy';
+        media.appendChild(img);
+        li.appendChild(media);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'drink-card__body';
 
       const badges = document.createElement('div');
       badges.className = 'drink-card__badges';
@@ -265,7 +351,7 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
         servedBadge.textContent = drink.served;
         badges.appendChild(servedBadge);
       }
-      li.appendChild(badges);
+      body.appendChild(badges);
 
       const heading = document.createElement('div');
       heading.className = 'drink-card__heading';
@@ -277,18 +363,18 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
       title.className = 'drink-card__name';
       title.textContent = drink.name;
       heading.append(num, title);
-      li.appendChild(heading);
+      body.appendChild(heading);
 
       const notes = document.createElement('p');
       notes.className = 'drink-card__notes';
       notes.textContent = drink.notes;
-      li.appendChild(notes);
+      body.appendChild(notes);
 
       if (drink.description) {
         const desc = document.createElement('p');
         desc.className = 'drink-card__desc';
         desc.textContent = drink.description;
-        li.appendChild(desc);
+        body.appendChild(desc);
       }
 
       const foot = document.createElement('div');
@@ -303,8 +389,9 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
         price.textContent = drink.price;
         foot.appendChild(price);
       }
-      li.appendChild(foot);
+      body.appendChild(foot);
 
+      li.appendChild(body);
       frag.appendChild(li);
     });
 
@@ -346,6 +433,7 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
         const servedIdx = col('served');
         const cafIdx = col('caffeine');
         const priceIdx = col('price');
+        const imgIdx = col('imageurl');
 
         const parsed: SheetDrink[] = rows
           .slice(1)
@@ -360,6 +448,7 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
               served: servedIdx >= 0 ? r[servedIdx] || '' : '',
               caffeine: cafIdx >= 0 ? r[cafIdx] || '' : '',
               price: priceIdx >= 0 ? r[priceIdx] || '' : '',
+              imageUrl: imgIdx >= 0 ? r[imgIdx] || '' : '',
             };
           })
           .filter((d) => d.name && d.notes);
@@ -384,7 +473,7 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
 
   .menu-hero__inner {
     display: grid;
-    gap: clamp(1.75rem, 4vw, 3.5rem);
+    gap: clamp(2rem, 5vw, 3.75rem);
     align-items: center;
   }
 
@@ -392,9 +481,9 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
     min-width: 0;
   }
 
-  @media (min-width: 860px) {
+  @media (min-width: 900px) {
     .menu-hero__inner {
-      grid-template-columns: 1.2fr 0.85fr;
+      grid-template-columns: 1.05fr 0.95fr;
     }
   }
 
@@ -414,7 +503,8 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
 
   .menu-hero__lede {
     font-size: var(--step-1);
-    max-width: 48ch;
+    max-width: 46ch;
+    margin-block-end: var(--space-l);
   }
 
   .event-card {
@@ -422,36 +512,72 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
     color: var(--ink);
     border: 3px solid var(--ink);
     border-radius: var(--radius-l);
-    padding: clamp(1.4rem, 3vw, 2rem);
+    padding: clamp(1rem, 2.5vw, 1.4rem) clamp(1.2rem, 3vw, 1.75rem);
     box-shadow: 0 10px 0 -4px rgba(30, 26, 23, 0.22);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .event-card__text {
+    min-width: 0;
   }
 
   .event-card__eyebrow {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--raspberry);
-    margin-block-end: 0.3rem;
+    margin-block-end: 0.2rem;
   }
 
   .event-card__title {
     font-size: var(--step-2);
-    margin-block-end: 0.5rem;
+    margin-block-end: 0.2rem;
   }
 
   .event-card__meta {
     font-size: var(--step--1);
-    margin-block-end: var(--space-s);
   }
 
   .event-card__link {
     display: inline-block;
+    background: var(--indigo);
+    color: var(--cream-light);
+    text-decoration: none;
     font-weight: 800;
     font-size: var(--step--1);
-    color: var(--indigo);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.22em;
+    padding: 0.6em 1.2em;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .event-card__link:hover {
+    background: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .menu-hero__figure {
+    margin: 0;
+  }
+
+  .menu-hero__img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-l);
+    border: 3px solid var(--ink);
+  }
+
+  .menu-hero__caption {
+    margin-block-start: var(--space-s);
+    font-family: var(--font-accent);
+    font-size: var(--step-0);
+    color: var(--amber-text);
+    text-align: center;
   }
 
   .menu-board__head {
@@ -520,8 +646,8 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
 
   .drinks-grid {
     display: grid;
-    gap: clamp(1rem, 2.5vw, 1.5rem);
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: clamp(1.1rem, 2.5vw, 1.75rem);
+    grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
     margin: 0;
     padding: 0;
   }
@@ -531,11 +657,10 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
     color: var(--ink);
     border: 3px solid var(--ink);
     border-radius: var(--radius-l);
-    padding: var(--space-m);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
   }
 
   :global(.drink-card[hidden]) {
@@ -543,15 +668,41 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEven
   }
 
   :global(.drink-card:hover) {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 0 -4px rgba(30, 26, 23, 0.35);
+    transform: translateY(-6px);
+    box-shadow: 0 14px 0 -4px rgba(30, 26, 23, 0.35);
+  }
+
+  :global(.drink-card__media) {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-block-end: 3px solid var(--ink);
+    background: var(--cream);
+  }
+
+  :global(.drink-card__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :global(.drink-card:hover .drink-card__img) {
+    transform: scale(1.05);
+  }
+
+  :global(.drink-card__body) {
+    padding: var(--space-m);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
   }
 
   :global(.drink-card__badges) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    margin-block-end: 0.25rem;
+    margin-block-end: 0.15rem;
   }
 
   :global(.badge) {

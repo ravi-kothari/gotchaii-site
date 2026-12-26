@@ -10,6 +10,7 @@
   "drinks": [
     {
       "id": "mango-masala",
+      "imageKey": "mango-masala",
       "name": "Mango Masala",
       "notes": "mango · spiced chaii · whole milk",
       "description": "Ripe mango layered with bold, chilled masala chaii and creamy whole milk.",
@@ -22,6 +23,7 @@
     },
     {
       "id": "mystic-blue",
+      "imageKey": "mystic-blue",
       "name": "Mystic Blue",
       "notes": "butterfly pea · citrus · over ice",
       "description": "Our vibrant blue botanical tea poured over ice with a squeeze of bright citrus.",
@@ -34,6 +36,7 @@
     },
     {
       "id": "masala-cold-foam",
+      "imageKey": "masala-cold-foam",
       "name": "Masala Cold Foam",
       "notes": "masala chaii · rose · salted foam",
       "description": "Slow-brewed masala chaii over ice, crowned with silky salted cold foam and rose.",
@@ -46,6 +49,7 @@
     },
     {
       "id": "classic-stovetop-masala",
+      "imageKey": "classic-stovetop-masala",
       "name": "Classic Stovetop Masala",
       "notes": "assam tea · crushed cardamom · ginger",
       "description": "Traditional boiled chaii simmered with fresh-crushed whole spices and milk.",
@@ -58,6 +62,7 @@
     },
     {
       "id": "immunity-gold-latte",
+      "imageKey": "immunity-gold-latte",
       "name": "Immunity Gold Latte",
       "notes": "turmeric · black pepper · warm spices",
       "description": "A cozy golden tisane brewed from our Immunity Gold blend with warming Indian spices.",
@@ -70,6 +75,7 @@
     },
     {
       "id": "autumn-breeze-chaii",
+      "imageKey": "autumn-breeze-chaii",
       "name": "Autumn Breeze Chaii",
       "notes": "black tea · spiced apple · cinnamon",
       "description": "Comforting black tea infused with crisp apple and warm cinnamon bark.",

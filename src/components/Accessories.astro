@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { accessories } from '../data/accessories';
 
 const base = import.meta.env.BASE_URL;
@@ -20,68 +21,44 @@ const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`
       {
         accessories.map((item) => (
           <li class="acc-card">
-            <div class="acc-card__top">
-              <div class="acc-card__icon" aria-hidden="true">
-                {item.icon === 'pan' && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 11h12l-1.3 8H5.3L4 11Z" />
-                    <path d="M16 12.5h5" />
-                    <path d="M7.5 7.5V5.5M10 8V4.5M12.5 7.5V5.5" />
-                    <path d="M3 11c.5-1 1-1.5 1-1.5" />
-                  </svg>
-                )}
-                {item.icon === 'strainer' && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9h12c0 3.9-2.7 6.5-6 6.5S3 12.9 3 9Z" />
-                    <path d="M15 9h6" />
-                    <path d="M5.5 11.5h7" />
-                    <path d="M9 17.5v2M6.5 18.5l-.5 1.2M11.5 18.5l.5 1.2" />
-                  </svg>
-                )}
-                {item.icon === 'kulhar' && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6.5 6h11l-1.6 12.5a1.5 1.5 0 0 1-1.5 1.3H9.6a1.5 1.5 0 0 1-1.5-1.3L6.5 6Z" />
-                    <path d="M6.9 9.5h10.2" />
-                    <path d="M8 16h8" />
-                  </svg>
-                )}
-                {item.icon === 'bundle' && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="9" width="16" height="11" rx="2" />
-                    <path d="M3 9h18v3H3Z" />
-                    <path d="M12 9v11" />
-                    <path d="M12 9c-1.5-3.5-5-3.5-5-1.5C7 9 9.5 9 12 9Z" />
-                    <path d="M12 9c1.5-3.5 5-3.5 5-1.5C17 9 14.5 9 12 9Z" />
-                  </svg>
-                )}
-              </div>
-              <p class="acc-card__cat">{item.category}</p>
+            <div class="acc-card__media">
+              <Image
+                src={item.img}
+                alt={item.alt}
+                widths={[320, 480, 680]}
+                sizes="(max-width: 600px) 90vw, (max-width: 1000px) 44vw, 23vw"
+                loading="lazy"
+                class="acc-card__img"
+              />
             </div>
 
-            <h3 class="acc-card__name">{item.name}</h3>
-            <p class="acc-card__desc">{item.desc}</p>
+            <div class="acc-card__body">
+              <p class="acc-card__cat">{item.category}</p>
+              <h3 class="acc-card__name">{item.name}</h3>
+              <p class="acc-card__desc">{item.desc}</p>
 
-            <div class="acc-card__foot">
-              {item.status === 'available' && item.buyUrl ? (
-                <>
-                  {item.price && <span class="acc-card__price">{item.price}</span>}
-                  <a
-                    class="acc-card__link"
-                    href={item.buyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Shop <span aria-hidden="true">→</span>
-                  </a>
-                </>
-              ) : (
-                <>
-                  <span class="acc-card__pill">Coming soon</span>
-                  <a class="acc-card__link" href={path('/#find-us')}>
-                    Ask at the stall
-                  </a>
-                </>
-              )}
+              <div class="acc-card__foot">
+                {item.status === 'available' && item.buyUrl ? (
+                  <>
+                    {item.price && <span class="acc-card__price">{item.price}</span>}
+                    <a
+                      class="acc-card__link"
+                      href={item.buyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Shop <span aria-hidden="true">→</span>
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <span class="acc-card__pill">Coming soon</span>
+                    <a class="acc-card__link" href={path('/#find-us')}>
+                      Ask at the stall
+                    </a>
+                  </>
+                )}
+              </div>
             </div>
           </li>
         ))
@@ -135,10 +112,9 @@ const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`
     color: var(--ink);
     border: 3px solid var(--ink);
     border-radius: var(--radius-l);
-    padding: var(--space-m);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
     transition: transform 0.22s ease, box-shadow 0.22s ease;
   }
 
@@ -147,39 +123,38 @@ const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`
     box-shadow: 0 14px 0 -4px rgba(30, 26, 23, 0.3);
   }
 
-  .acc-card__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s);
-    margin-block-end: var(--space-2xs);
-  }
-
-  .acc-card__icon {
-    width: 3.1rem;
-    height: 3.1rem;
-    border-radius: var(--radius-m);
+  .acc-card__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-block-end: 3px solid var(--ink);
     background: var(--cream);
-    border: 2px solid var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ink);
-    flex-shrink: 0;
   }
 
-  .acc-card__icon svg {
-    width: 1.7rem;
-    height: 1.7rem;
+  .acc-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .acc-card:hover .acc-card__img {
+    transform: scale(1.05);
+  }
+
+  .acc-card__body {
+    padding: var(--space-m);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
   }
 
   .acc-card__cat {
     font-size: 0.78rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--burnt-orange-text);
-    text-align: right;
   }
 
   .acc-card__name {
