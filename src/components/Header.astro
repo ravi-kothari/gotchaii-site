@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/got-chaii-logo.png';
+import { resolveShopHref } from '../data/store';
 
 /*
   The wordmark artwork is cream on a dark field, so the header bar has to be
@@ -10,13 +11,20 @@ import logo from '../assets/got-chaii-logo.png';
 */
 const base = import.meta.env.BASE_URL;
 const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
+const shop = resolveShopHref(base, undefined, '#blends');
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActivePage = (route: string) => {
+  const target = path(route).replace(/\/+$/, '') || '/';
+  return currentPath === target;
+};
 
 const links = [
-  { label: 'Blends', href: '#blends' },
-  { label: 'At the bar', href: '#cafe' },
-  { label: 'Gifting', href: '#gifting' },
-  { label: 'Our story', href: '#story' },
-  { label: 'Find us', href: '#find-us' },
+  { label: 'Blends', href: path('/#blends'), route: null },
+  { label: 'Menu', href: path('/menu'), route: '/menu' },
+  { label: 'Accessories', href: path('/#accessories'), route: null },
+  { label: 'How to brew', href: path('/brew'), route: '/brew' },
+  { label: 'Find us', href: path('/#find-us'), route: null },
 ];
 ---
 
@@ -38,7 +46,11 @@ const links = [
         {
           links.map((l) => (
             <li>
-              <a class="hdr__link" href={l.href}>
+              <a
+                class="hdr__link"
+                href={l.href}
+                aria-current={l.route && isActivePage(l.route) ? 'page' : undefined}
+              >
                 {l.label}
               </a>
             </li>
@@ -47,7 +59,14 @@ const links = [
       </ul>
     </nav>
 
-    <a class="hdr__cta" href="#blends">Shop</a>
+    <a
+      class="hdr__cta"
+      href={shop.href}
+      target={shop.external ? '_blank' : undefined}
+      rel={shop.external ? 'noopener noreferrer' : undefined}
+    >
+      Shop
+    </a>
   </div>
 </header>
 
@@ -107,7 +126,8 @@ const links = [
     transition: border-color 0.18s ease, color 0.18s ease;
   }
 
-  .hdr__link:hover {
+  .hdr__link:hover,
+  .hdr__link[aria-current='page'] {
     color: var(--foam);
     border-block-end-color: var(--foam);
   }

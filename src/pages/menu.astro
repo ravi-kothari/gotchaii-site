@@ -1,16 +1,720 @@
 ---
-// Placeholder. /menu is referenced by a QR code that may already be in physical
-// circulation on market signage, so this route must exist from the first deploy.
+import Base from '../layouts/Base.astro';
+import Marquee from '../components/Marquee.astro';
+import Header from '../components/Header.astro';
+import Cityscape from '../components/Cityscape.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { menuData, getAllDrinks } from '../data/menu';
+
+const base = import.meta.env.BASE_URL;
+const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
+
+const { currentEvent, liveSheetCsvUrl } = menuData;
+const drinks = getAllDrinks();
+const pouringCount = drinks.filter((d) => d.pouringNow).length;
+const seasonalCount = drinks.filter((d) => !d.pouringNow).length;
+const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(`${currentEvent.title}, ${currentEvent.address}`)}`;
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Menu — Got Chaii</title>
-  </head>
-  <body>
-    <h1>Got Chaii — Menu</h1>
-    <p>Our drinks menu is being rebuilt. Come say chaii at Meadowview Farmers Market,
-       every Sunday 9am–1pm.</p>
-  </body>
-</html>
+
+<Base
+  title="Menu — Got Chaii"
+  description={`Signature and seasonal chaii pours served fresh at ${currentEvent.title}. ${currentEvent.schedule}.`}
+>
+  <Fragment slot="header">
+    <Marquee />
+    <Header />
+  </Fragment>
+
+  <section class="menu-hero section section--cream">
+    <div class="wrap menu-hero__inner">
+      <div class="menu-hero__copy">
+        <p class="menu-hero__eyebrow">{currentEvent.season}</p>
+        <h1 class="menu-hero__title">At the chaii bar.</h1>
+        <p class="menu-hero__lede">{currentEvent.note}</p>
+      </div>
+
+      <aside class="event-card" aria-label="Current event details">
+        <p class="event-card__eyebrow">Next pouring</p>
+        <h2 class="event-card__title">{currentEvent.title}</h2>
+        <p class="event-card__meta">
+          <strong>{currentEvent.schedule}</strong><br />
+          {currentEvent.address}
+        </p>
+        <a
+          class="event-card__link"
+          href={mapsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Get directions <span aria-hidden="true">↗</span>
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section
+    class="menu-board section section--indigo"
+    id="drinks"
+    data-live-sheet-url={liveSheetCsvUrl}
+  >
+    <div class="wrap">
+      <div class="menu-board__head">
+        <div>
+          <p class="menu-board__eyebrow">Full drink showcase</p>
+          <h2 class="menu-board__title">Signature &amp; seasonal pours</h2>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter drinks">
+          <button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">
+            All drinks <span class="filter-pill__count" data-count="all">{drinks.length}</span>
+          </button>
+          <button class="filter-pill" type="button" data-filter="pouring" aria-pressed="false">
+            Pouring now <span class="filter-pill__count" data-count="pouring">{pouringCount}</span>
+          </button>
+          <button class="filter-pill" type="button" data-filter="seasonal" aria-pressed="false">
+            Seasonal <span class="filter-pill__count" data-count="seasonal">{seasonalCount}</span>
+          </button>
+        </div>
+      </div>
+
+      <ol class="drinks-grid" role="list" id="drinks-grid">
+        {
+          drinks.map((drink, idx) => (
+            <li
+              class="drink-card"
+              data-status={drink.pouringNow ? 'pouring' : 'seasonal'}
+            >
+              <div class="drink-card__badges">
+                {drink.pouringNow ? (
+                  <span class="badge badge--live">Pouring now</span>
+                ) : (
+                  <span class="badge badge--season">Seasonal · {drink.seasonTag}</span>
+                )}
+                {drink.served && <span class="badge badge--served">{drink.served}</span>}
+              </div>
+
+              <div class="drink-card__heading">
+                <span class="drink-card__num" aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <h3 class="drink-card__name">{drink.name}</h3>
+              </div>
+
+              <p class="drink-card__notes">{drink.notes}</p>
+              {drink.description && <p class="drink-card__desc">{drink.description}</p>}
+
+              <div class="drink-card__foot">
+                <span class="drink-card__caffeine">{drink.caffeine}</span>
+                {drink.price && <span class="drink-card__price">{drink.price}</span>}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="menu-board__empty" id="drinks-empty" hidden>
+        No drinks in this filter right now — tap <strong>All drinks</strong> to see the full lineup.
+      </p>
+      <p class="menu-board__note">
+        Made to order at the stall — not shipped online. Ask about oat or dairy milk options when you visit.
+      </p>
+    </div>
+  </section>
+
+  <section class="menu-cta section--cream">
+    <div class="wrap menu-cta__inner">
+      <div class="menu-cta__copy">
+        <p class="menu-cta__eyebrow">Brew it at home</p>
+        <h2 class="menu-cta__title">Take Got Chaii home.</h2>
+        <p class="menu-cta__lede">
+          Grab our whole-spice blends to steep, boil, and remix in your own kitchen.
+        </p>
+      </div>
+      <div class="menu-cta__actions">
+        <a class="cta-btn cta-btn--primary" href={path('/#blends')}>
+          Explore the blends
+        </a>
+        <a class="cta-btn cta-btn--ghost" href={path('/brew')}>
+          How to brew
+        </a>
+      </div>
+    </div>
+
+    <Cityscape class="menu-cta__city" color="var(--ink)" opacity={0.12} />
+  </section>
+
+  <SiteFooter slot="footer" />
+</Base>
+
+<script>
+  const board = document.querySelector<HTMLElement>('[data-live-sheet-url]');
+  const grid = document.getElementById('drinks-grid');
+  const emptyMsg = document.getElementById('drinks-empty');
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  let currentFilter = 'all';
+
+  function applyFilter(filter: string) {
+    currentFilter = filter;
+    filterButtons.forEach((btn) => {
+      const active = btn.dataset.filter === filter;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll<HTMLLIElement>('.drink-card'));
+    let visible = 0;
+    cards.forEach((card) => {
+      const match = filter === 'all' || card.dataset.status === filter;
+      card.hidden = !match;
+      if (match) visible += 1;
+    });
+    if (emptyMsg) {
+      emptyMsg.hidden = visible > 0;
+    }
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.filter || 'all');
+    });
+  });
+
+  // Safe CSV parser supporting quoted fields and commas inside quotes.
+  function parseCsv(text: string): string[][] {
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text[i];
+      const next = text[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          field += '"';
+          i += 1;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field.trim());
+        field = '';
+      } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+        if (ch === '\r') i += 1;
+        row.push(field.trim());
+        if (row.some((cell) => cell.length > 0)) rows.push(row);
+        row = [];
+        field = '';
+      } else if (ch === '\r') {
+        row.push(field.trim());
+        if (row.some((cell) => cell.length > 0)) rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+
+    row.push(field.trim());
+    if (row.some((cell) => cell.length > 0)) rows.push(row);
+    return rows;
+  }
+
+  interface SheetDrink {
+    name: string;
+    notes: string;
+    description: string;
+    pouringNow: boolean;
+    seasonTag: string;
+    served: string;
+    caffeine: string;
+    price: string;
+  }
+
+  function renderDrinks(items: SheetDrink[]) {
+    if (!grid) return;
+    const frag = document.createDocumentFragment();
+
+    items.forEach((drink, idx) => {
+      const li = document.createElement('li');
+      li.className = 'drink-card';
+      li.dataset.status = drink.pouringNow ? 'pouring' : 'seasonal';
+
+      const badges = document.createElement('div');
+      badges.className = 'drink-card__badges';
+
+      const statusBadge = document.createElement('span');
+      if (drink.pouringNow) {
+        statusBadge.className = 'badge badge--live';
+        statusBadge.textContent = 'Pouring now';
+      } else {
+        statusBadge.className = 'badge badge--season';
+        statusBadge.textContent = drink.seasonTag ? `Seasonal · ${drink.seasonTag}` : 'Seasonal';
+      }
+      badges.appendChild(statusBadge);
+
+      if (drink.served) {
+        const servedBadge = document.createElement('span');
+        servedBadge.className = 'badge badge--served';
+        servedBadge.textContent = drink.served;
+        badges.appendChild(servedBadge);
+      }
+      li.appendChild(badges);
+
+      const heading = document.createElement('div');
+      heading.className = 'drink-card__heading';
+      const num = document.createElement('span');
+      num.className = 'drink-card__num';
+      num.setAttribute('aria-hidden', 'true');
+      num.textContent = String(idx + 1).padStart(2, '0');
+      const title = document.createElement('h3');
+      title.className = 'drink-card__name';
+      title.textContent = drink.name;
+      heading.append(num, title);
+      li.appendChild(heading);
+
+      const notes = document.createElement('p');
+      notes.className = 'drink-card__notes';
+      notes.textContent = drink.notes;
+      li.appendChild(notes);
+
+      if (drink.description) {
+        const desc = document.createElement('p');
+        desc.className = 'drink-card__desc';
+        desc.textContent = drink.description;
+        li.appendChild(desc);
+      }
+
+      const foot = document.createElement('div');
+      foot.className = 'drink-card__foot';
+      const caf = document.createElement('span');
+      caf.className = 'drink-card__caffeine';
+      caf.textContent = drink.caffeine;
+      foot.appendChild(caf);
+      if (drink.price) {
+        const price = document.createElement('span');
+        price.className = 'drink-card__price';
+        price.textContent = drink.price;
+        foot.appendChild(price);
+      }
+      li.appendChild(foot);
+
+      frag.appendChild(li);
+    });
+
+    grid.replaceChildren(frag);
+
+    const allCount = document.querySelector('[data-count="all"]');
+    const pouringCountEl = document.querySelector('[data-count="pouring"]');
+    const seasonalCountEl = document.querySelector('[data-count="seasonal"]');
+    const pCount = items.filter((d) => d.pouringNow).length;
+    if (allCount) allCount.textContent = String(items.length);
+    if (pouringCountEl) pouringCountEl.textContent = String(pCount);
+    if (seasonalCountEl) seasonalCountEl.textContent = String(items.length - pCount);
+
+    applyFilter(currentFilter);
+  }
+
+  const sheetUrl = board?.dataset.liveSheetUrl?.trim();
+  if (sheetUrl) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+
+    fetch(sheetUrl, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((csvText) => {
+        const rows = parseCsv(csvText);
+        if (rows.length < 2) return;
+        const headers = rows[0].map((h) => h.toLowerCase().trim());
+        const col = (name: string) => headers.indexOf(name.toLowerCase());
+        const nameIdx = col('name');
+        const notesIdx = col('notes');
+        if (nameIdx === -1 || notesIdx === -1) return;
+
+        const descIdx = col('description');
+        const liveIdx = col('pouringnow');
+        const tagIdx = col('seasontag');
+        const servedIdx = col('served');
+        const cafIdx = col('caffeine');
+        const priceIdx = col('price');
+
+        const parsed: SheetDrink[] = rows
+          .slice(1)
+          .map((r) => {
+            const liveRaw = liveIdx >= 0 ? (r[liveIdx] || '').toLowerCase() : '';
+            return {
+              name: r[nameIdx] || '',
+              notes: r[notesIdx] || '',
+              description: descIdx >= 0 ? r[descIdx] || '' : '',
+              pouringNow: ['true', 'yes', '1', 'y'].includes(liveRaw),
+              seasonTag: tagIdx >= 0 ? r[tagIdx] || '' : '',
+              served: servedIdx >= 0 ? r[servedIdx] || '' : '',
+              caffeine: cafIdx >= 0 ? r[cafIdx] || '' : '',
+              price: priceIdx >= 0 ? r[priceIdx] || '' : '',
+            };
+          })
+          .filter((d) => d.name && d.notes);
+
+        if (parsed.length > 0) {
+          renderDrinks(parsed);
+        }
+      })
+      .catch(() => {
+        // Leave the static built-in menu untouched if sheet is unavailable.
+      })
+      .finally(() => {
+        clearTimeout(timer);
+      });
+  }
+</script>
+
+<style>
+  .menu-hero {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .menu-hero__inner {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .menu-hero__inner > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 860px) {
+    .menu-hero__inner {
+      grid-template-columns: 1.2fr 0.85fr;
+    }
+  }
+
+  .menu-hero__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--burnt-orange-text);
+    margin-block-end: var(--space-xs);
+  }
+
+  .menu-hero__title {
+    font-size: clamp(2.8rem, 6.5vw, 5rem);
+    margin-block-end: var(--space-s);
+  }
+
+  .menu-hero__lede {
+    font-size: var(--step-1);
+    max-width: 48ch;
+  }
+
+  .event-card {
+    background: var(--cream-light);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: var(--radius-l);
+    padding: clamp(1.4rem, 3vw, 2rem);
+    box-shadow: 0 10px 0 -4px rgba(30, 26, 23, 0.22);
+  }
+
+  .event-card__eyebrow {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--raspberry);
+    margin-block-end: 0.3rem;
+  }
+
+  .event-card__title {
+    font-size: var(--step-2);
+    margin-block-end: 0.5rem;
+  }
+
+  .event-card__meta {
+    font-size: var(--step--1);
+    margin-block-end: var(--space-s);
+  }
+
+  .event-card__link {
+    display: inline-block;
+    font-weight: 800;
+    font-size: var(--step--1);
+    color: var(--indigo);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+
+  .menu-board__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-m);
+    margin-block-end: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .menu-board__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--foam);
+    margin-block-end: var(--space-xs);
+  }
+
+  .menu-board__title {
+    font-size: var(--step-3);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55em 1.15em;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--cream-light);
+    background: transparent;
+    color: var(--cream-light);
+    font-size: var(--step--1);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  }
+
+  .filter-pill:hover {
+    transform: translateY(-1px);
+    background: rgba(252, 247, 239, 0.15);
+  }
+
+  .filter-pill.is-active {
+    background: var(--cream-light);
+    color: var(--ink);
+  }
+
+  .filter-pill__count {
+    font-size: 0.78rem;
+    padding: 0.05em 0.5em;
+    border-radius: var(--radius-pill);
+    background: rgba(30, 26, 23, 0.12);
+  }
+
+  .filter-pill:not(.is-active) .filter-pill__count {
+    background: rgba(252, 247, 239, 0.2);
+  }
+
+  .drinks-grid {
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    margin: 0;
+    padding: 0;
+  }
+
+  :global(.drink-card) {
+    background: var(--cream-light);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: var(--radius-l);
+    padding: var(--space-m);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  :global(.drink-card[hidden]) {
+    display: none;
+  }
+
+  :global(.drink-card:hover) {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 0 -4px rgba(30, 26, 23, 0.35);
+  }
+
+  :global(.drink-card__badges) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-block-end: 0.25rem;
+  }
+
+  :global(.badge) {
+    display: inline-block;
+    border-radius: var(--radius-pill);
+    padding: 0.2em 0.72em;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  :global(.badge--live) {
+    background: var(--raspberry);
+    color: var(--cream-light);
+  }
+
+  :global(.badge--season) {
+    background: var(--cream);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+
+  :global(.badge--served) {
+    background: transparent;
+    color: var(--burnt-orange-text);
+    border: 1.5px solid var(--burnt-orange-text);
+  }
+
+  :global(.drink-card__heading) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+
+  :global(.drink-card__num) {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    color: var(--indigo);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  :global(.drink-card__name) {
+    font-size: var(--step-2);
+    line-height: 1.05;
+  }
+
+  :global(.drink-card__notes) {
+    font-family: var(--font-accent);
+    font-size: var(--step-0);
+    color: var(--burnt-orange-text);
+    line-height: 1.35;
+  }
+
+  :global(.drink-card__desc) {
+    font-size: var(--step--1);
+    flex: 1;
+  }
+
+  :global(.drink-card__foot) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-start: var(--space-2xs);
+    padding-block-start: var(--space-xs);
+    border-block-start: 1.5px dashed rgba(30, 26, 23, 0.28);
+    font-size: var(--step--1);
+  }
+
+  :global(.drink-card__caffeine) {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    color: var(--amber-text);
+  }
+
+  :global(.drink-card__price) {
+    font-weight: 800;
+    font-size: var(--step-0);
+    color: var(--ink);
+  }
+
+  .menu-board__empty {
+    margin-block-start: var(--space-l);
+    font-size: var(--step-0);
+    color: var(--cream-light);
+  }
+
+  .menu-board__note {
+    margin-block-start: clamp(1.75rem, 4vw, 2.5rem);
+    font-size: var(--step--1);
+    color: var(--cream-light);
+    opacity: 0.9;
+  }
+
+  .menu-cta {
+    padding-block-start: clamp(3rem, 7vw, 5rem);
+  }
+
+  .menu-cta__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding-block-end: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .menu-cta__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--raspberry);
+    margin-block-end: var(--space-xs);
+  }
+
+  .menu-cta__title {
+    font-size: var(--step-3);
+    margin-block-end: var(--space-xs);
+  }
+
+  .menu-cta__lede {
+    font-size: var(--step-0);
+    max-width: 44ch;
+  }
+
+  .menu-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .cta-btn {
+    display: inline-block;
+    padding: 0.8em 1.5em;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    text-decoration: none;
+    border: 2px solid var(--ink);
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .cta-btn--primary {
+    background: var(--raspberry);
+    color: var(--cream-light);
+    border-color: var(--raspberry);
+  }
+
+  .cta-btn--ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .cta-btn--ghost:hover {
+    background: var(--ink);
+    color: var(--cream);
+  }
+</style>

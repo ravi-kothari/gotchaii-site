@@ -1,0 +1,84 @@
+{
+  "liveSheetCsvUrl": "",
+  "currentEvent": {
+    "title": "Meadowview Farmers Market",
+    "season": "Seasonal & Signature Menu",
+    "schedule": "Every Sunday · 9am – 1pm",
+    "address": "3501 Meadowview Rd, Sacramento, CA",
+    "note": "Our café pours rotate by season and pop-up event. All drinks are made fresh to order at the stall — never shipped."
+  },
+  "drinks": [
+    {
+      "id": "mango-masala",
+      "name": "Mango Masala",
+      "notes": "mango · spiced chaii · whole milk",
+      "description": "Ripe mango layered with bold, chilled masala chaii and creamy whole milk.",
+      "pouringNow": true,
+      "featuredOnHome": true,
+      "seasonTag": "Signature",
+      "served": "Iced",
+      "caffeine": "Caffeinated",
+      "price": ""
+    },
+    {
+      "id": "mystic-blue",
+      "name": "Mystic Blue",
+      "notes": "butterfly pea · citrus · over ice",
+      "description": "Our vibrant blue botanical tea poured over ice with a squeeze of bright citrus.",
+      "pouringNow": true,
+      "featuredOnHome": true,
+      "seasonTag": "Signature",
+      "served": "Iced",
+      "caffeine": "Caffeine-free",
+      "price": ""
+    },
+    {
+      "id": "masala-cold-foam",
+      "name": "Masala Cold Foam",
+      "notes": "masala chaii · rose · salted foam",
+      "description": "Slow-brewed masala chaii over ice, crowned with silky salted cold foam and rose.",
+      "pouringNow": true,
+      "featuredOnHome": true,
+      "seasonTag": "Signature",
+      "served": "Iced",
+      "caffeine": "Caffeinated",
+      "price": ""
+    },
+    {
+      "id": "classic-stovetop-masala",
+      "name": "Classic Stovetop Masala",
+      "notes": "assam tea · crushed cardamom · ginger",
+      "description": "Traditional boiled chaii simmered with fresh-crushed whole spices and milk.",
+      "pouringNow": false,
+      "featuredOnHome": false,
+      "seasonTag": "Fall / Winter",
+      "served": "Hot",
+      "caffeine": "Caffeinated",
+      "price": ""
+    },
+    {
+      "id": "immunity-gold-latte",
+      "name": "Immunity Gold Latte",
+      "notes": "turmeric · black pepper · warm spices",
+      "description": "A cozy golden tisane brewed from our Immunity Gold blend with warming Indian spices.",
+      "pouringNow": false,
+      "featuredOnHome": false,
+      "seasonTag": "Fall / Winter",
+      "served": "Hot or Iced",
+      "caffeine": "Caffeine-free",
+      "price": ""
+    },
+    {
+      "id": "autumn-breeze-chaii",
+      "name": "Autumn Breeze Chaii",
+      "notes": "black tea · spiced apple · cinnamon",
+      "description": "Comforting black tea infused with crisp apple and warm cinnamon bark.",
+      "pouringNow": false,
+      "featuredOnHome": false,
+      "seasonTag": "Fall / Winter",
+      "served": "Hot or Iced",
+      "caffeine": "Caffeinated",
+      "price": ""
+    }
+  ]
+}

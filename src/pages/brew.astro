@@ -1,0 +1,723 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Marquee from '../components/Marquee.astro';
+import Header from '../components/Header.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { brewGuides } from '../data/brewing';
+
+const base = import.meta.env.BASE_URL;
+const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
+
+const isDirectVideo = (url: string) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(url.trim());
+---
+
+<Base
+  title="How to Brew — Got Chaii"
+  description="Step-by-step brewing guides for Bollywood Masala, Mystic Blue, Immunity Gold, and Autumn Breeze — boiled stovetop chaii and vibrant botanical infusions."
+>
+  <Fragment slot="header">
+    <Marquee />
+    <Header />
+  </Fragment>
+
+  <section class="brew-hero section section--cream">
+    <div class="wrap">
+      <div class="brew-hero__copy">
+        <p class="brew-hero__eyebrow">The Got Chaii ritual</p>
+        <h1 class="brew-hero__title">Brew a better cup.</h1>
+        <p class="brew-hero__lede">
+          Every blend has its own rhythm — from slow-boiled stovetop masala
+          chaii to color-changing botanical pours. Pick your blend to get
+          started.
+        </p>
+      </div>
+
+      <div class="blend-tabs" role="tablist" aria-label="Choose a blend brewing guide">
+        {
+          brewGuides.map((g, i) => (
+            <button
+              class={`blend-tab ${i === 0 ? 'is-active' : ''}`}
+              type="button"
+              role="tab"
+              id={`tab-${g.slug}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${g.slug}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-brew-tab={g.slug}
+            >
+              {g.name}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="brew-panels section section--light">
+    <div class="wrap">
+      {
+        brewGuides.map((g, i) => {
+          const trimmedVideo = g.videoUrl.trim();
+          const directVideo = trimmedVideo ? isDirectVideo(trimmedVideo) : false;
+          const videoSrc =
+            trimmedVideo && !/^https?:\/\//i.test(trimmedVideo)
+              ? path(trimmedVideo)
+              : trimmedVideo;
+
+          return (
+            <article
+              class="brew-panel"
+              id={`panel-${g.slug}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${g.slug}`}
+              data-brew-panel={g.slug}
+              hidden={i !== 0}
+            >
+              <div class="brew-panel__head">
+                <p class="brew-panel__kicker">{g.kicker}</p>
+                <h2 class="brew-panel__title">{g.name}</h2>
+              </div>
+
+              <div class="brew-panel__grid">
+                <div class="brew-media-col">
+                  <div class="brew-media">
+                    {directVideo ? (
+                      <video
+                        class="brew-media__video"
+                        controls
+                        playsinline
+                        preload="metadata"
+                        poster={g.img.src}
+                      >
+                        <source src={videoSrc} />
+                        Your browser does not support embedded video.
+                      </video>
+                    ) : trimmedVideo ? (
+                      <div class="brew-media__embed">
+                        <iframe
+                          src={videoSrc}
+                          title={`${g.name} brewing walkthrough`}
+                          loading="lazy"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowfullscreen
+                        />
+                      </div>
+                    ) : (
+                      <div class="brew-media__photo-wrap">
+                        <Image
+                          src={g.img}
+                          alt={g.alt}
+                          widths={[360, 560, 760]}
+                          sizes="(max-width: 900px) 92vw, 38vw"
+                          loading={i === 0 ? 'eager' : 'lazy'}
+                          class="brew-media__img"
+                        />
+                        <span class="brew-media__badge">Video walkthrough coming soon</span>
+                      </div>
+                    )}
+                    {g.videoCaption && <p class="brew-media__caption">{g.videoCaption}</p>}
+                  </div>
+
+                  <div class="specs-card">
+                    <dl class="specs-grid">
+                      <div>
+                        <dt>Method</dt>
+                        <dd>{g.methodTag}</dd>
+                      </div>
+                      <div>
+                        <dt>Time</dt>
+                        <dd>{g.time}</dd>
+                      </div>
+                      <div>
+                        <dt>Ratio</dt>
+                        <dd>{g.ratio}</dd>
+                      </div>
+                      <div>
+                        <dt>Caffeine</dt>
+                        <dd>{g.caffeine}</dd>
+                      </div>
+                    </dl>
+
+                    <div class="ingredients">
+                      <h3 class="ingredients__h">What you'll need</h3>
+                      <ul class="ingredients__list" role="list">
+                        {g.ingredients.map((item) => <li>{item}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="brew-steps-col">
+                  <ol class="steps" role="list">
+                    {
+                      g.steps.map((step) => (
+                        <li class="step-card">
+                          <span class="step-card__num" aria-hidden="true">
+                            {step.number}
+                          </span>
+                          <div class="step-card__body">
+                            <h3 class="step-card__title">{step.title}</h3>
+                            <p class="step-card__detail">{step.detail}</p>
+                          </div>
+                        </li>
+                      ))
+                    }
+                  </ol>
+
+                  <div class="tips-pair">
+                    <div class="tip-box tip-box--iced">
+                      <p class="tip-box__label">{g.icedLabel}</p>
+                      <p class="tip-box__text">{g.icedNote}</p>
+                    </div>
+                    <div class="tip-box tip-box--pro">
+                      <p class="tip-box__label">Pro tip</p>
+                      <p class="tip-box__text">{g.proTip}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <section class="universal section section--ink">
+    <div class="wrap">
+      <p class="universal__eyebrow">Chaii fundamentals</p>
+      <h2 class="universal__title">Three habits that change every cup.</h2>
+
+      <ul class="universal__grid" role="list">
+        <li class="u-card">
+          <span class="u-card__mark" aria-hidden="true">01</span>
+          <h3>Boil, don't just steep</h3>
+          <p>
+            For masala chaii, whole spices need rolling heat to release their
+            essential oils. A quick saucepan simmer beats any tea bag.
+          </p>
+        </li>
+        <li class="u-card">
+          <span class="u-card__mark" aria-hidden="true">02</span>
+          <h3>Pick the right milk</h3>
+          <p>
+            Whole milk gives classic velvety richness; barista oat milk is our
+            favorite plant-based swap for holding spice and foam together.
+          </p>
+        </li>
+        <li class="u-card">
+          <span class="u-card__mark" aria-hidden="true">03</span>
+          <h3>Sweeteners that shine</h3>
+          <p>
+            A touch of jaggery, dark brown sugar, or raw honey rounds out ginger,
+            pepper, and turmeric without flattening the aroma.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="toolkit-cta section section--amber">
+    <div class="wrap toolkit-cta__inner">
+      <div>
+        <p class="toolkit-cta__eyebrow">Gear up</p>
+        <h2 class="toolkit-cta__title">Need the right tools?</h2>
+        <p class="toolkit-cta__lede">
+          A pouring chai pan and a fine-mesh strainer make stovetop chaii
+          effortless.
+        </p>
+      </div>
+      <div class="toolkit-cta__actions">
+        <a class="tk-btn tk-btn--dark" href={path('/#accessories')}>
+          See the chaii toolkit
+        </a>
+        <a class="tk-btn tk-btn--light" href={path('/#blends')}>
+          Shop the blends
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <SiteFooter slot="footer" />
+</Base>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-brew-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-brew-panel]'));
+  const validSlugs = new Set(tabs.map((t) => t.dataset.brewTab || '').filter(Boolean));
+
+  function activateTab(slug: string, updateHash = true) {
+    if (!validSlugs.has(slug)) return;
+
+    tabs.forEach((tab) => {
+      const active = tab.dataset.brewTab === slug;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    });
+
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.brewPanel !== slug;
+    });
+
+    if (updateHash && window.location.hash !== `#${slug}`) {
+      history.replaceState(null, '', `#${slug}`);
+    }
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      const slug = tab.dataset.brewTab;
+      if (slug) activateTab(slug, true);
+    });
+
+    tab.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const nextIdx =
+        e.key === 'ArrowRight'
+          ? (idx + 1) % tabs.length
+          : (idx - 1 + tabs.length) % tabs.length;
+      const nextTab = tabs[nextIdx];
+      const nextSlug = nextTab?.dataset.brewTab;
+      if (nextSlug) {
+        activateTab(nextSlug, true);
+        nextTab.focus();
+      }
+    });
+  });
+
+  function syncFromHash() {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash && validSlugs.has(hash)) {
+      activateTab(hash, false);
+    }
+  }
+
+  syncFromHash();
+  window.addEventListener('hashchange', syncFromHash);
+</script>
+
+<style>
+  .brew-hero {
+    padding-block: clamp(2.5rem, 6vw, 4.25rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .brew-hero__copy {
+    max-width: 54ch;
+    margin-block-end: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .brew-hero__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--burnt-orange-text);
+    margin-block-end: var(--space-xs);
+  }
+
+  .brew-hero__title {
+    font-size: clamp(2.8rem, 6.5vw, 5rem);
+    margin-block-end: var(--space-s);
+  }
+
+  .brew-hero__lede {
+    font-size: var(--step-1);
+  }
+
+  .blend-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .blend-tab {
+    padding: 0.7em 1.35em;
+    border-radius: var(--radius-pill);
+    border: 2.5px solid var(--ink);
+    background: var(--cream-light);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: var(--step-0);
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .blend-tab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 -2px rgba(30, 26, 23, 0.25);
+  }
+
+  .blend-tab.is-active {
+    background: var(--raspberry);
+    color: var(--cream-light);
+    border-color: var(--ink);
+    box-shadow: 0 6px 0 -2px var(--ink);
+  }
+
+  .brew-panel[hidden] {
+    display: none;
+  }
+
+  .brew-panel__head {
+    margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .brew-panel__kicker {
+    font-family: var(--font-accent);
+    font-size: var(--step-1);
+    color: var(--raspberry);
+    margin-block-end: 0.15rem;
+  }
+
+  .brew-panel__title {
+    font-size: var(--step-4);
+  }
+
+  .brew-panel__grid {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.25rem);
+    align-items: start;
+  }
+
+  .brew-panel__grid > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 920px) {
+    .brew-panel__grid {
+      grid-template-columns: 0.85fr 1.15fr;
+    }
+  }
+
+  .brew-media-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .brew-media__photo-wrap {
+    position: relative;
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    border: 3px solid var(--ink);
+    background: var(--cream);
+  }
+
+  .brew-media__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .brew-media__badge {
+    position: absolute;
+    inset-inline: var(--space-s);
+    inset-block-end: var(--space-s);
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: var(--radius-pill);
+    padding: 0.45em 1em;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .brew-media__video {
+    width: 100%;
+    border-radius: var(--radius-l);
+    border: 3px solid var(--ink);
+    background: var(--ink);
+  }
+
+  .brew-media__embed {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    border: 3px solid var(--ink);
+    background: var(--ink);
+  }
+
+  .brew-media__embed iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .brew-media__caption {
+    margin-block-start: var(--space-xs);
+    font-family: var(--font-accent);
+    font-size: var(--step--1);
+    color: var(--amber-text);
+    text-align: center;
+  }
+
+  .specs-card {
+    background: var(--cream);
+    border: 3px solid var(--ink);
+    border-radius: var(--radius-l);
+    padding: var(--space-m);
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
+    padding-block-end: var(--space-m);
+    border-block-end: 1.5px dashed rgba(30, 26, 23, 0.3);
+  }
+
+  .specs-grid dt {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--burnt-orange-text);
+  }
+
+  .specs-grid dd {
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+
+  .ingredients {
+    padding-block-start: var(--space-m);
+  }
+
+  .ingredients__h {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-block-end: var(--space-xs);
+  }
+
+  .ingredients__list {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .ingredients__list li {
+    position: relative;
+    padding-inline-start: 1.35rem;
+    font-size: var(--step--1);
+  }
+
+  .ingredients__list li::before {
+    content: '✦';
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--raspberry);
+  }
+
+  .brew-steps-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .steps {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .step-card {
+    background: var(--cream);
+    border: 3px solid var(--ink);
+    border-radius: var(--radius-l);
+    padding: clamp(1.1rem, 2.5vw, 1.5rem);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s);
+    align-items: start;
+  }
+
+  .step-card__num {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 0.9;
+    color: var(--indigo);
+  }
+
+  .step-card__title {
+    font-size: var(--step-2);
+    margin-block-end: 0.35rem;
+    line-height: 1.08;
+  }
+
+  .step-card__detail {
+    font-size: var(--step-0);
+  }
+
+  .tips-pair {
+    display: grid;
+    gap: var(--space-s);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .tip-box {
+    border-radius: var(--radius-m);
+    padding: var(--space-m);
+    border: 2.5px solid var(--ink);
+  }
+
+  .tip-box--iced {
+    background: var(--indigo);
+    color: var(--cream-light);
+  }
+
+  .tip-box--pro {
+    background: var(--cream);
+    color: var(--ink);
+  }
+
+  .tip-box__label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-block-end: 0.35rem;
+  }
+
+  .tip-box--iced .tip-box__label {
+    color: var(--foam);
+  }
+
+  .tip-box--pro .tip-box__label {
+    color: var(--raspberry);
+  }
+
+  .tip-box__text {
+    font-size: var(--step--1);
+  }
+
+  .universal__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--foam);
+    margin-block-end: var(--space-xs);
+  }
+
+  .universal__title {
+    font-size: var(--step-3);
+    margin-block-end: clamp(1.75rem, 4vw, 2.75rem);
+    max-width: 24ch;
+  }
+
+  .universal__grid {
+    padding: 0;
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .u-card {
+    border-block-start: 3px solid var(--foam);
+    padding-block-start: var(--space-s);
+  }
+
+  .u-card__mark {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    color: var(--foam);
+    display: block;
+    margin-block-end: 0.35rem;
+  }
+
+  .u-card h3 {
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    font-weight: 800;
+    margin-block-end: 0.35rem;
+  }
+
+  .u-card p {
+    font-size: var(--step--1);
+    opacity: 0.92;
+  }
+
+  .toolkit-cta__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l);
+  }
+
+  .toolkit-cta__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-block-end: var(--space-xs);
+  }
+
+  .toolkit-cta__title {
+    font-size: var(--step-3);
+    color: var(--ink);
+    margin-block-end: 0.35rem;
+  }
+
+  .toolkit-cta__lede {
+    font-size: var(--step-0);
+    color: var(--ink);
+    max-width: 44ch;
+  }
+
+  .toolkit-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .tk-btn {
+    display: inline-block;
+    padding: 0.8em 1.5em;
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    text-decoration: none;
+    border: 2.5px solid var(--ink);
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .tk-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .tk-btn--dark {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .tk-btn--dark:hover {
+    background: var(--indigo);
+    border-color: var(--ink);
+  }
+
+  .tk-btn--light {
+    background: var(--cream-light);
+    color: var(--ink);
+  }
+
+  .tk-btn--light:hover {
+    background: var(--cream);
+  }
+</style>

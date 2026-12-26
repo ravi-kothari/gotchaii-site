@@ -1,9 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import mysticBlue from '../assets/mystic-blue.jpg';
-import immunityGold from '../assets/immunity-gold.jpg';
-import bollywoodMasala from '../assets/bollywood-masala.jpg';
-import autumnBreeze from '../assets/autumn-breeze.jpg';
+import { blends, storeConfig, resolveShopHref } from '../data/store';
 
 /*
   Product tiles. Price is stated once at section level rather than repeated on
@@ -14,40 +11,8 @@ import autumnBreeze from '../assets/autumn-breeze.jpg';
   near-identical warm oranges, so colour-coding would read as a mistake.
   Differentiation comes from photography and name.
 */
-const blends = [
-  {
-    name: 'Mystic Blue',
-    kicker: 'The color-changing ritual',
-    note: 'Blue tea · 100g',
-    desc: 'A vivid botanical infusion that turns every glass into a moment.',
-    img: mysticBlue,
-    alt: 'Mystic Blue package beside a glass cup of vivid blue butterfly-pea tea.',
-  },
-  {
-    name: 'Immunity Gold',
-    kicker: 'The golden ritual',
-    note: 'Turmeric tisane · 100g',
-    desc: 'A warming turmeric tisane with layered Indian spices.',
-    img: immunityGold,
-    alt: 'Immunity Gold package beside a clay cup of golden turmeric tea.',
-  },
-  {
-    name: 'Bollywood Masala',
-    kicker: 'The lively classic',
-    note: 'Masala chaii · 250g',
-    desc: 'A joyful, full-bodied masala chaii with a warm spice finish.',
-    img: bollywoodMasala,
-    alt: 'Bollywood Masala package beside a glass of milky masala chaii and whole spices.',
-  },
-  {
-    name: 'Autumn Breeze',
-    kicker: 'The cozy seasonal cup',
-    note: 'Black apple cinnamon · 100g',
-    desc: 'Black tea, apple and cinnamon wrapped in a warm, comforting blend.',
-    img: autumnBreeze,
-    alt: 'Autumn Breeze package beside a bowl of tea with cinnamon and dried apple.',
-  },
-];
+const base = import.meta.env.BASE_URL;
+const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
 ---
 
 <section class="blends section section--indigo" id="blends">
@@ -57,32 +22,52 @@ const blends = [
       <h2 class="blends__title">A chaii for every vibe.</h2>
       <p class="blends__lede">
         Bold, floral, grounding or bright — whole spices and botanicals, blended
-        in small batches. <strong>Every blend $12.99.</strong>
+        in small batches. <strong>Every blend {storeConfig.blendPrice}.</strong>
       </p>
     </header>
 
     <ul class="blends__grid" role="list">
       {
-        blends.map((b) => (
-          <li class="tile">
-            <div class="tile__media">
-              <Image
-                src={b.img}
-                alt={b.alt}
-                widths={[320, 480, 700]}
-                sizes="(max-width: 600px) 90vw, (max-width: 1000px) 44vw, 23vw"
-                loading="lazy"
-                class="tile__img"
-              />
-            </div>
-            <div class="tile__body">
-              <p class="tile__kicker">{b.kicker}</p>
-              <h3 class="tile__name">{b.name}</h3>
-              <p class="tile__desc">{b.desc}</p>
-              <p class="tile__note">{b.note}</p>
-            </div>
-          </li>
-        ))
+        blends.map((b) => {
+          const shop = resolveShopHref(base, b.slug, '#blends');
+          return (
+            <li class="tile">
+              <div class="tile__media">
+                <Image
+                  src={b.img}
+                  alt={b.alt}
+                  widths={[320, 480, 700]}
+                  sizes="(max-width: 600px) 90vw, (max-width: 1000px) 44vw, 23vw"
+                  loading="lazy"
+                  class="tile__img"
+                />
+              </div>
+              <div class="tile__body">
+                <p class="tile__kicker">{b.kicker}</p>
+                <h3 class="tile__name">{b.name}</h3>
+                <p class="tile__desc">{b.desc}</p>
+                <div class="tile__foot">
+                  <p class="tile__note">{b.note}</p>
+                  <div class="tile__actions">
+                    <a class="tile__link" href={path(`/brew#${b.slug}`)}>
+                      Brew guide <span aria-hidden="true">→</span>
+                    </a>
+                    {shop.external && (
+                      <a
+                        class="tile__link tile__link--buy"
+                        href={shop.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Buy <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </li>
+          );
+        })
       }
     </ul>
   </div>
@@ -183,13 +168,44 @@ const blends = [
     flex: 1;
   }
 
+  .tile__foot {
+    padding-block-start: var(--space-xs);
+    margin-block-start: var(--space-2xs);
+    border-block-start: 1.5px dashed rgba(30, 26, 23, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
   .tile__note {
     font-size: var(--step--1);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--burnt-orange-text);
-    padding-block-start: var(--space-xs);
-    border-block-start: 1.5px dashed rgba(30, 26, 23, 0.3);
+  }
+
+  .tile__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .tile__link {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--indigo);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .tile__link:hover {
+    color: var(--ink);
+  }
+
+  .tile__link--buy {
+    color: var(--raspberry);
   }
 </style>

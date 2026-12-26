@@ -1,21 +1,17 @@
 ---
 import { Image } from 'astro:assets';
 import cafeDrinks from '../assets/cafe-drinks.png';
+import { getHomePours } from '../data/menu';
 
 /*
   The drinks poured at the stall. These are NOT shippable products — they are a
   menu, so there are no prices-as-buttons and no cart affordances. The spec is
   explicit that a cup of chaii must never look orderable online.
 
-  Numbered 01/02/03 deliberately: the printed market menu is an ordered list and
-  people point at numbers when ordering at a stall, so the numbering carries
-  real information rather than decorating.
+  Reads from src/data/menu.json so updating the market menu updates both this
+  preview and the full /menu page together.
 */
-const pours = [
-  { n: '01', name: 'Mango Masala', notes: 'mango · spiced chaii · whole milk' },
-  { n: '02', name: 'Mystic Blue', notes: 'butterfly pea · citrus · over ice' },
-  { n: '03', name: 'Masala Cold Foam', notes: 'masala chaii · rose · salted foam' },
-];
+const pours = getHomePours();
 const base = import.meta.env.BASE_URL;
 const menuHref = `${base.replace(/\/$/, '')}/menu`;
 ---
@@ -43,10 +39,10 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
 
       <ol class="pours" role="list">
         {
-          pours.map((p) => (
+          pours.map((p, idx) => (
             <li class="pour">
               <span class="pour__n" aria-hidden="true">
-                {p.n}
+                {String(idx + 1).padStart(2, '0')}
               </span>
               <span class="pour__text">
                 <span class="pour__name">{p.name}</span>

@@ -1,6 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import giftBox from '../assets/gift-box.png';
+import { storeConfig, resolveShopHref } from '../data/store';
+
+const base = import.meta.env.BASE_URL;
+const giftShop = resolveShopHref(base, 'gift-box', '#find-us');
 ---
 
 <section class="gift section section--ink" id="gifting">
@@ -18,7 +22,30 @@ import giftBox from '../assets/gift-box.png';
         <li>Illustrated keepsake box</li>
         <li>Ships flat, arrives ready to give</li>
       </ul>
-      <a class="gift__cta" href="#find-us">Ask us at the market</a>
+      <div class="gift__actions">
+        {
+          giftShop.external ? (
+            <a
+              class="gift__cta"
+              href={giftShop.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Order the gift box
+              {storeConfig.giftBoxPrice && ` · ${storeConfig.giftBoxPrice}`}
+            </a>
+          ) : (
+            <a class="gift__cta" href={giftShop.href}>
+              Ask us at the market
+            </a>
+          )
+        }
+        {
+          !giftShop.external && storeConfig.giftBoxPrice && (
+            <span class="gift__price">{storeConfig.giftBoxPrice}</span>
+          )
+        }
+      </div>
     </div>
 
     <figure class="gift__figure">
@@ -93,6 +120,13 @@ import giftBox from '../assets/gift-box.png';
     color: var(--foam);
   }
 
+  .gift__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
   .gift__cta {
     display: inline-block;
     background: var(--foam);
@@ -107,6 +141,12 @@ import giftBox from '../assets/gift-box.png';
   .gift__cta:hover {
     background: var(--cream);
     transform: translateY(-2px);
+  }
+
+  .gift__price {
+    font-weight: 800;
+    font-size: var(--step-1);
+    color: var(--foam);
   }
 
   .gift__figure {

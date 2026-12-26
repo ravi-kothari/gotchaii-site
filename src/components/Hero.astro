@@ -2,10 +2,12 @@
 import { Image } from 'astro:assets';
 import cafeDrinks from '../assets/cafe-drinks.png';
 import Cityscape from './Cityscape.astro';
+import { resolveShopHref } from '../data/store';
 
 // Hand-written links are not rewritten for `base` — prefix them explicitly.
 const base = import.meta.env.BASE_URL;
 const menuHref = `${base.replace(/\/$/, '')}/menu`;
+const shop = resolveShopHref(base, undefined, '#blends');
 ---
 
 <section class="hero">
@@ -24,7 +26,14 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
       </p>
 
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#blends">Shop the blends</a>
+        <a
+          class="btn btn--primary"
+          href={shop.href}
+          target={shop.external ? '_blank' : undefined}
+          rel={shop.external ? 'noopener noreferrer' : undefined}
+        >
+          Shop the blends
+        </a>
         <a class="btn btn--ghost" href={menuHref}>See what we're pouring</a>
       </div>
     </div>
