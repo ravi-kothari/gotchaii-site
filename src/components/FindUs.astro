@@ -34,7 +34,7 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent('Meadowview Fa
           <dt>Where</dt>
           <dd>
             <strong>Meadowview Farmers Market</strong><br />
-            {address}
+            3501 Meadowview Rd, <span class="find__city-state">Sacramento, CA</span>
           </dd>
         </div>
       </dl>
@@ -130,6 +130,10 @@ const mapsHref = `https://maps.google.com/?q=${encodeURIComponent('Meadowview Fa
   .find__cta:hover {
     background: var(--ink);
     transform: translateY(-2px);
+  }
+
+  .find__city-state {
+    white-space: nowrap;
   }
 
   .find__city {
