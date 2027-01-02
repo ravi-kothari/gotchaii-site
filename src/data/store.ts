@@ -10,15 +10,16 @@ import autumnBreeze from '../assets/autumn-breeze.jpg';
   Square store URL and per-product links here to wire every Buy button at once.
 */
 export const storeConfig = {
-  squareStoreUrl: '',
+  squareStoreUrl: 'https://gotchaii.square.site',
   blendPrice: '$12.99',
-  giftBoxPrice: '',
+  giftBoxPrice: '$14.99',
   productUrls: {
-    'mystic-blue': '',
-    'immunity-gold': '',
-    'bollywood-masala': '',
-    'autumn-breeze': '',
-    'gift-box': '',
+    'mystic-blue': 'https://gotchaii.square.site/product/mystic-blue/QGVWJXEAQUKBHBLMTC4LAFXF',
+    'immunity-gold': 'https://gotchaii.square.site/product/immunity-gold/6WIJ2V2IBLFNIAEYI7GBME47',
+    'bollywood-masala': 'https://gotchaii.square.site/product/bollywood-masala/D3IXHDMPFM323MTTLMQLBVAL',
+    'autumn-breeze': 'https://gotchaii.square.site/product/autumn-breeze/ADKUBKNPTB5MCSLZ2S6U6XBX',
+    'darjeeling-royale': 'https://gotchaii.square.site/product/darjeeling-royale/XXMG5RAL6IPPPOXBIQKKZXRW',
+    'gift-box': 'https://gotchaii.square.site/product/gift-box/DF2S2PZAZKMF6ITIH3WICQNQ',
   } as Record<string, string>,
 };
 
