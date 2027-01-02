@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import cafeDrinks from '../assets/cafe-drinks.png';
-import { getHomePours } from '../data/menu';
+import { getHomePours, getAllDrinks, getDrinkImage } from '../data/menu';
 
 /*
   The drinks poured at the stall. These are NOT shippable products — they are a
@@ -9,24 +8,98 @@ import { getHomePours } from '../data/menu';
   explicit that a cup of chaii must never look orderable online.
 
   Reads from src/data/menu.json so updating the market menu updates both this
-  preview and the full /menu page together.
+  moving showcase and the full /menu page together.
 */
+const allDrinks = getAllDrinks();
+const reelDrinks = [
+  ...allDrinks.filter((d) => d.pouringNow),
+  ...allDrinks.filter((d) => !d.pouringNow),
+];
 const pours = getHomePours();
+const firstDrink = reelDrinks[0];
 const base = import.meta.env.BASE_URL;
 const menuHref = `${base.replace(/\/$/, '')}/menu`;
+
+const slideMeta = reelDrinks.map((d) => ({
+  id: d.id,
+  name: d.name,
+  notes: d.notes,
+  pouringNow: d.pouringNow,
+  seasonTag: d.seasonTag,
+}));
 ---
 
-<section class="cafe section section--cream" id="cafe">
+<section class="cafe section section--cream" id="cafe" data-cafe-reel>
   <div class="wrap cafe__inner">
     <figure class="cafe__figure">
-      <Image
-        src={cafeDrinks}
-        alt="Three iced chaii drinks side by side on terracotta: layered mango, vivid blue citrus, and rose-topped cold foam."
-        widths={[480, 768, 1100]}
-        sizes="(max-width: 900px) 92vw, 48vw"
-        loading="lazy"
-        class="cafe__img"
-      />
+      <div class="cafe__stage">
+        {
+          reelDrinks.map((d, i) => {
+            const media = getDrinkImage(d);
+            return (
+              <div
+                class={`cafe__slide ${i === 0 ? 'is-active' : ''}`}
+                data-cafe-slide={i}
+                data-cafe-id={d.id}
+                aria-hidden={i === 0 ? 'false' : 'true'}
+              >
+                <Image
+                  src={media.img}
+                  alt={media.alt}
+                  widths={[380, 560, 768]}
+                  sizes="(max-width: 900px) 92vw, 48vw"
+                  loading="lazy"
+                  class="cafe__img"
+                />
+              </div>
+            );
+          })
+        }
+
+        <div class="cafe__hud">
+          <div class="cafe__dots" role="tablist" aria-label="Featured café drinks">
+            {
+              reelDrinks.map((d, i) => (
+                <button
+                  class={`cafe__dot ${i === 0 ? 'is-active' : ''}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  aria-label={`Show ${d.name}`}
+                  data-cafe-dot={i}
+                >
+                  <span class="cafe__dot-fill" aria-hidden="true" />
+                </button>
+              ))
+            }
+          </div>
+
+          <button
+            class="cafe__toggle"
+            type="button"
+            data-cafe-toggle
+            aria-label="Pause drink slideshow"
+          >
+            <span class="cafe__toggle-icon" aria-hidden="true">❚❚</span>
+          </button>
+        </div>
+      </div>
+
+      <figcaption
+        class="cafe__caption"
+        data-cafe-meta={JSON.stringify(slideMeta)}
+      >
+        <div class="cafe__caption-copy">
+          <strong class="cafe__caption-name" data-cafe-name>{firstDrink.name}</strong>
+          <span class="cafe__caption-notes" data-cafe-notes>{firstDrink.notes}</span>
+        </div>
+        <span
+          class={`cafe__badge ${firstDrink.pouringNow ? 'cafe__badge--live' : 'cafe__badge--season'}`}
+          data-cafe-badge
+        >
+          {firstDrink.pouringNow ? 'Pouring now' : `Seasonal${firstDrink.seasonTag ? ` · ${firstDrink.seasonTag}` : ''}`}
+        </span>
+      </figcaption>
     </figure>
 
     <div class="cafe__copy">
@@ -39,17 +112,27 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
 
       <ol class="pours" role="list">
         {
-          pours.map((p, idx) => (
-            <li class="pour">
-              <span class="pour__n" aria-hidden="true">
-                {String(idx + 1).padStart(2, '0')}
-              </span>
-              <span class="pour__text">
-                <span class="pour__name">{p.name}</span>
-                <span class="pour__notes">{p.notes}</span>
-              </span>
-            </li>
-          ))
+          pours.map((p, idx) => {
+            const slideIndex = reelDrinks.findIndex((d) => d.id === p.id);
+            return (
+              <li class="pour">
+                <button
+                  class={`pour__btn ${slideIndex === 0 ? 'is-active' : ''}`}
+                  type="button"
+                  data-cafe-jump={slideIndex >= 0 ? slideIndex : 0}
+                  aria-pressed={slideIndex === 0 ? 'true' : 'false'}
+                >
+                  <span class="pour__n" aria-hidden="true">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span class="pour__text">
+                    <span class="pour__name">{p.name}</span>
+                    <span class="pour__notes">{p.notes}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })
         }
       </ol>
 
@@ -57,6 +140,160 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
     </div>
   </div>
 </section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-cafe-reel]');
+  if (section) {
+    const figure = section.querySelector<HTMLElement>('.cafe__figure');
+    const slides = Array.from(section.querySelectorAll<HTMLElement>('[data-cafe-slide]'));
+    const dots = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-cafe-dot]'));
+    const jumpBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-cafe-jump]'));
+    const toggleBtn = section.querySelector<HTMLButtonElement>('[data-cafe-toggle]');
+    const toggleIcon = section.querySelector<HTMLElement>('.cafe__toggle-icon');
+    const captionEl = section.querySelector<HTMLElement>('[data-cafe-meta]');
+    const nameEl = section.querySelector<HTMLElement>('[data-cafe-name]');
+    const notesEl = section.querySelector<HTMLElement>('[data-cafe-notes]');
+    const badgeEl = section.querySelector<HTMLElement>('[data-cafe-badge]');
+
+    interface DrinkMeta {
+      id: string;
+      name: string;
+      notes: string;
+      pouringNow: boolean;
+      seasonTag: string;
+    }
+
+    let meta: DrinkMeta[] = [];
+    try {
+      meta = JSON.parse(captionEl?.dataset.cafeMeta || '[]');
+    } catch {
+      meta = [];
+    }
+
+    const INTERVAL_MS = 4500;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let userPaused = prefersReduced;
+    let hovered = false;
+    let timerId: number | null = null;
+
+    function syncToggleUi() {
+      if (!toggleBtn || !toggleIcon) return;
+      if (userPaused) {
+        toggleIcon.textContent = '▶';
+        toggleBtn.setAttribute('aria-label', 'Play drink slideshow');
+      } else {
+        toggleIcon.textContent = '❚❚';
+        toggleBtn.setAttribute('aria-label', 'Pause drink slideshow');
+      }
+    }
+
+    function updateCaption(index: number) {
+      const item = meta[index];
+      if (!item) return;
+      if (nameEl) nameEl.textContent = item.name;
+      if (notesEl) notesEl.textContent = item.notes;
+      if (badgeEl) {
+        badgeEl.classList.toggle('cafe__badge--live', item.pouringNow);
+        badgeEl.classList.toggle('cafe__badge--season', !item.pouringNow);
+        badgeEl.textContent = item.pouringNow
+          ? 'Pouring now'
+          : item.seasonTag
+            ? `Seasonal · ${item.seasonTag}`
+            : 'Seasonal';
+      }
+    }
+
+    function goTo(index: number) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === current;
+        slide.classList.toggle('is-active', active);
+        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      dots.forEach((dot, i) => {
+        const active = i === current;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          dot.classList.remove('is-active');
+          void dot.offsetWidth;
+          dot.classList.add('is-active');
+        }
+      });
+      jumpBtns.forEach((btn) => {
+        const target = Number(btn.dataset.cafeJump);
+        const active = target === current;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      updateCaption(current);
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      section?.classList.toggle('is-paused', userPaused || hovered);
+      if (userPaused || hovered || slides.length < 2) return;
+      timerId = window.setInterval(() => {
+        goTo(current + 1);
+      }, INTERVAL_MS);
+    }
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        goTo(i);
+        startTimer();
+      });
+    });
+
+    jumpBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.cafeJump);
+        if (!Number.isNaN(idx)) {
+          goTo(idx);
+          startTimer();
+        }
+      });
+    });
+
+    toggleBtn?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      syncToggleUi();
+      startTimer();
+    });
+
+    if (figure) {
+      figure.addEventListener('mouseenter', () => {
+        hovered = true;
+        startTimer();
+      });
+      figure.addEventListener('mouseleave', () => {
+        hovered = false;
+        startTimer();
+      });
+      figure.addEventListener('focusin', () => {
+        hovered = true;
+        startTimer();
+      });
+      figure.addEventListener('focusout', (e) => {
+        if (!figure.contains(e.relatedTarget as Node | null)) {
+          hovered = false;
+          startTimer();
+        }
+      });
+    }
+
+    syncToggleUi();
+    startTimer();
+  }
+</script>
 
 <style>
   .cafe__inner {
@@ -71,7 +308,7 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
 
   @media (min-width: 900px) {
     .cafe__inner {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.05fr 0.95fr;
     }
   }
 
@@ -79,11 +316,184 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
     margin: 0;
   }
 
-  .cafe__img {
+  .cafe__stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
     width: 100%;
-    height: auto;
     border-radius: var(--radius-l);
     border: 3px solid var(--ink);
+    overflow: hidden;
+    background: var(--ink);
+    box-shadow: 0 12px 0 -4px rgba(30, 26, 23, 0.22);
+  }
+
+  .cafe__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease;
+  }
+
+  .cafe__slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cafe__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+
+  .cafe__slide.is-active .cafe__img {
+    animation: cafe-kenburns 5s linear forwards;
+  }
+
+  .cafe.is-paused .cafe__slide.is-active .cafe__img {
+    animation-play-state: paused;
+  }
+
+  @keyframes cafe-kenburns {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.07) translate3d(0, -1.5%, 0);
+    }
+  }
+
+  .cafe__hud {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding: 2rem 0.95rem 0.85rem;
+    background: linear-gradient(to top, rgba(30, 26, 23, 0.65), transparent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    z-index: 2;
+  }
+
+  .cafe__dots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1;
+  }
+
+  .cafe__dot {
+    position: relative;
+    height: 5px;
+    flex: 1;
+    max-width: 48px;
+    border: 0;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(252, 247, 239, 0.42);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .cafe__dot-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--cream-light);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .cafe__dot.is-active .cafe__dot-fill {
+    animation: cafe-progress 4.5s linear forwards;
+  }
+
+  .cafe.is-paused .cafe__dot.is-active .cafe__dot-fill {
+    animation-play-state: paused;
+    transform: scaleX(1);
+  }
+
+  @keyframes cafe-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .cafe__toggle {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid rgba(252, 247, 239, 0.75);
+    background: rgba(30, 26, 23, 0.62);
+    color: var(--cream-light);
+    font-size: 0.68rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .cafe__toggle:hover {
+    background: var(--ink);
+    transform: scale(1.06);
+  }
+
+  .cafe__caption {
+    margin-block-start: var(--space-s);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    padding-inline: 0.25rem;
+  }
+
+  .cafe__caption-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.5rem;
+    min-width: 0;
+  }
+
+  .cafe__caption-name {
+    font-weight: 800;
+    font-size: var(--step--1);
+    color: var(--ink);
+  }
+
+  .cafe__caption-notes {
+    font-family: var(--font-accent);
+    font-size: var(--step-0);
+    color: var(--amber-text);
+  }
+
+  .cafe__badge {
+    display: inline-block;
+    border-radius: var(--radius-pill);
+    padding: 0.2em 0.72em;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .cafe__badge--live {
+    background: var(--raspberry);
+    color: var(--cream-light);
+  }
+
+  .cafe__badge--season {
+    background: var(--cream-light);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
   }
 
   .cafe__eyebrow {
@@ -115,15 +525,31 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
   }
 
   .pour {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-s);
-    padding-block: 0.85rem;
     border-block-start: 1.5px dashed rgba(30, 26, 23, 0.28);
   }
 
   .pour:last-child {
     border-block-end: 1.5px dashed rgba(30, 26, 23, 0.28);
+  }
+
+  .pour__btn {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+    padding-block: 0.85rem;
+    padding-inline: 0.5rem;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    border-radius: var(--radius-s);
+    transition: background-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .pour__btn:hover,
+  .pour__btn.is-active {
+    background: rgba(42, 67, 162, 0.08);
   }
 
   .pour__n {
@@ -132,6 +558,10 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
     color: var(--indigo);
     line-height: 1;
     flex-shrink: 0;
+  }
+
+  .pour__btn.is-active .pour__n {
+    color: var(--raspberry);
   }
 
   .pour__text {
@@ -155,5 +585,16 @@ const menuHref = `${base.replace(/\/$/, '')}/menu`;
     color: var(--indigo);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cafe__slide.is-active .cafe__img {
+      animation: none;
+      transform: none;
+    }
+    .cafe__dot.is-active .cafe__dot-fill {
+      animation: none;
+      transform: scaleX(1);
+    }
   }
 </style>
