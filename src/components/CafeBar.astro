@@ -18,7 +18,8 @@ const reelDrinks = [
 const pours = getHomePours();
 const firstDrink = reelDrinks[0];
 const base = import.meta.env.BASE_URL;
-const menuHref = `${base.replace(/\/$/, '')}/menu`;
+const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
+const menuHref = path('/menu');
 
 const slideMeta = reelDrinks.map((d) => ({
   id: d.id,
@@ -136,7 +137,12 @@ const slideMeta = reelDrinks.map((d) => ({
         }
       </ol>
 
-      <a class="cafe__link" href={menuHref}>See the full menu</a>
+      <div class="cafe__actions">
+        <a class="cafe__cta" href={menuHref}>See the full menu</a>
+        <a class="cafe__events-link" href={path('/catering')}>
+          Book our chaii bar for events <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -579,12 +585,40 @@ const slideMeta = reelDrinks.map((d) => ({
     color: var(--amber-text);
   }
 
-  .cafe__link {
+  .cafe__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  .cafe__cta {
     display: inline-block;
-    font-weight: 700;
-    color: var(--indigo);
+    background: var(--indigo);
+    color: var(--cream-light);
+    border: 2px solid var(--ink);
+    padding: 0.72em 1.45em;
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    text-decoration: none;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .cafe__cta:hover {
+    background: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .cafe__events-link {
+    display: inline-block;
+    font-weight: 800;
+    color: var(--raspberry);
     text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
+    text-underline-offset: 0.22em;
+  }
+
+  .cafe__events-link:hover {
+    color: var(--ink);
   }
 
   @media (prefers-reduced-motion: reduce) {
