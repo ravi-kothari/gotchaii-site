@@ -15,6 +15,10 @@ export const storeConfig = {
   // Optional hero video slot: drop e.g. hero-blends.mp4 into public/videos/
   // and set '/videos/hero-blends.mp4' here to replace the moving blend reel.
   heroVideoUrl: '',
+  // Optional growth & inquiry hooks (leave blank until ready).
+  eGiftCardUrl: '',
+  contactEmail: '',
+  cateringFormUrl: '',
   blendPrice: '$12.99',
   giftBoxPrice: '$14.99',
   productUrls: {

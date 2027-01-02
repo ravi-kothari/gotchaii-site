@@ -1,0 +1,168 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Marquee from '../../components/Marquee.astro';
+import Header from '../../components/Header.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+
+const base = import.meta.env.BASE_URL;
+const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<Base
+  title="Chaii Journal — Got Chaii"
+  description="Brewing rituals, iced chaii recipes, and whole-spice stories from Got Chaii in Sacramento."
+>
+  <Fragment slot="header">
+    <Marquee />
+    <Header />
+  </Fragment>
+
+  <section class="blog-hero section section--cream">
+    <div class="wrap blog-hero__inner">
+      <p class="blog-hero__eyebrow">Stories &amp; recipes</p>
+      <h1 class="blog-hero__title">The Chaii Journal.</h1>
+      <p class="blog-hero__lede">
+        Practical stovetop guides, seasonal iced drink ideas, and the traditions
+        behind every cup we pour.
+      </p>
+    </div>
+  </section>
+
+  <section class="blog-list section section--indigo">
+    <div class="wrap">
+      <ul class="posts-grid" role="list">
+        {
+          posts.map((post) => (
+            <li class="post-card">
+              <div class="post-card__meta">
+                <span class="post-card__tag">{post.data.tag}</span>
+                <span>{formatDate(post.data.pubDate)}</span>
+                <span>{post.data.readTime}</span>
+              </div>
+              <h2 class="post-card__title">
+                <a href={path(`/blog/${post.id}`)}>{post.data.title}</a>
+              </h2>
+              <p class="post-card__desc">{post.data.description}</p>
+              <a class="post-card__more" href={path(`/blog/${post.id}`)}>
+                Read article <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <SiteFooter slot="footer" />
+</Base>
+
+<style>
+  .blog-hero {
+    padding-block: clamp(2.5rem, 6vw, 4.25rem);
+  }
+
+  .blog-hero__inner {
+    max-width: 56ch;
+  }
+
+  .blog-hero__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--burnt-orange-text);
+    margin-block-end: var(--space-xs);
+  }
+
+  .blog-hero__title {
+    font-size: clamp(2.8rem, 6.5vw, 4.8rem);
+    margin-block-end: var(--space-s);
+  }
+
+  .blog-hero__lede {
+    font-size: var(--step-1);
+  }
+
+  .posts-grid {
+    padding: 0;
+    display: grid;
+    gap: clamp(1.1rem, 2.5vw, 1.75rem);
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  }
+
+  .post-card {
+    background: var(--cream-light);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: var(--radius-l);
+    padding: clamp(1.4rem, 3vw, 2.1rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .post-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 0 -4px rgba(30, 26, 23, 0.35);
+  }
+
+  .post-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--amber-text);
+  }
+
+  .post-card__tag {
+    background: var(--raspberry);
+    color: var(--cream-light);
+    padding: 0.18em 0.7em;
+    border-radius: var(--radius-pill);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .post-card__title {
+    font-size: var(--step-2);
+    line-height: 1.08;
+  }
+
+  .post-card__title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .post-card__title a:hover {
+    color: var(--indigo);
+  }
+
+  .post-card__desc {
+    font-size: var(--step--1);
+    flex: 1;
+  }
+
+  .post-card__more {
+    font-size: var(--step--1);
+    font-weight: 800;
+    color: var(--indigo);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+</style>

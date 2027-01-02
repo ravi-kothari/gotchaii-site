@@ -1,0 +1,474 @@
+---
+import Base from '../layouts/Base.astro';
+import Marquee from '../components/Marquee.astro';
+import Header from '../components/Header.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { storeConfig } from '../data/store';
+
+const formEndpoint = storeConfig.cateringFormUrl.trim();
+const contactEmail = storeConfig.contactEmail.trim();
+---
+
+<Base
+  title="Catering & Private Events — Got Chaii"
+  description="Bring the Got Chaii bar to your Sacramento wedding, Diwali party, baby shower, or office pop-up. Live pours and custom gift boxes."
+>
+  <Fragment slot="header">
+    <Marquee />
+    <Header />
+  </Fragment>
+
+  <section class="cat-hero section section--cream">
+    <div class="wrap cat-hero__inner">
+      <p class="cat-hero__eyebrow">Bring the chaii bar to you</p>
+      <h1 class="cat-hero__title">Chaii that starts the party.</h1>
+      <p class="cat-hero__lede">
+        From Sacramento weddings and Diwali celebrations to baby showers and
+        office pop-ups — we pour vibrant iced drinks, steaming stovetop masala
+        chaii, and pack custom keepsake gift boxes your guests actually keep.
+      </p>
+      <a class="cat-hero__cta" href="#inquire">Request a quote</a>
+    </div>
+  </section>
+
+  <section class="formats section section--indigo">
+    <div class="wrap">
+      <p class="formats__eyebrow">Ways we celebrate</p>
+      <h2 class="formats__title">Three ways to book Got Chaii.</h2>
+
+      <ul class="formats__grid" role="list">
+        <li class="fmt-card">
+          <span class="fmt-card__num" aria-hidden="true">01</span>
+          <h3 class="fmt-card__h">Live Iced &amp; Hot Chaii Bar</h3>
+          <p>
+            Signature colorful pours — <em>Mango Masala</em>, <em>Mystic Blue</em>,
+            and <em>Masala Cold Foam</em> — plus classic stovetop masala chaii
+            served fresh for your guests.
+          </p>
+        </li>
+        <li class="fmt-card">
+          <span class="fmt-card__num" aria-hidden="true">02</span>
+          <h3 class="fmt-card__h">Wedding &amp; Corporate Gift Boxes</h3>
+          <p>
+            Hand-illustrated 4-blend keepsake boxes or bulk packaged tins for
+            wedding favors, Diwali gifting, real-estate closings, and client
+            thank-yous.
+          </p>
+        </li>
+        <li class="fmt-card">
+          <span class="fmt-card__num" aria-hidden="true">03</span>
+          <h3 class="fmt-card__h">Office &amp; Community Pop-Ups</h3>
+          <p>
+            Curated afternoon chaii service for workplace teams, cultural
+            festivals, and neighborhood gatherings across the Sacramento area.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="inquire section section--light" id="inquire">
+    <div class="wrap inquire__inner">
+      <div class="inquire__copy">
+        <p class="inquire__eyebrow">Tell us about your event</p>
+        <h2 class="inquire__title">Start an inquiry.</h2>
+        <p class="inquire__lede">
+          Share your date, guest count, and what you're dreaming up. We'll reply
+          with availability and simple per-guest or bulk-box pricing.
+        </p>
+        <p class="inquire__alt">
+          Prefer a quick DM? Reach us at{' '}
+          <a
+            href="https://instagram.com/gotchaii"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            @gotchaii on Instagram ↗
+          </a>
+        </p>
+      </div>
+
+      <form
+        class="cat-form"
+        action={formEndpoint || undefined}
+        method={formEndpoint ? 'POST' : undefined}
+        data-catering-form
+        data-form-endpoint={formEndpoint}
+        data-contact-email={contactEmail}
+      >
+        <div class="field-row">
+          <label class="field">
+            <span>Your name</span>
+            <input type="text" name="name" required placeholder="Priya Patel" />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" required placeholder="you@example.com" />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Event date</span>
+            <input type="date" name="date" />
+          </label>
+          <label class="field">
+            <span>Estimated guests</span>
+            <select name="guests">
+              <option value="20–40">20–40 guests</option>
+              <option value="40–75">40–75 guests</option>
+              <option value="75–150">75–150 guests</option>
+              <option value="150+">150+ guests</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>What are you interested in?</span>
+          <select name="service">
+            <option value="Live Chaii Bar">Live Chaii Bar</option>
+            <option value="Gift Boxes / Favors">Gift Boxes / Favors</option>
+            <option value="Both">Both (Live Bar + Gift Boxes)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Event details &amp; venue area</span>
+          <textarea
+            name="notes"
+            rows="4"
+            placeholder="Location/city, favorite flavors, indoor or outdoor setup, or any questions..."
+          ></textarea>
+        </label>
+
+        <button class="cat-submit" type="submit">
+          {formEndpoint ? 'Send inquiry' : 'Prepare my inquiry'}
+        </button>
+
+        <div class="cat-summary" data-cat-summary hidden aria-live="polite">
+          <p class="cat-summary__title">Your inquiry is ready to send:</p>
+          <pre class="cat-summary__text" data-cat-text></pre>
+          <div class="cat-summary__actions">
+            <button class="cat-copy-btn" type="button" data-cat-copy>
+              Copy inquiry details
+            </button>
+            <a
+              class="cat-dm-link"
+              href="https://instagram.com/gotchaii"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Message @gotchaii on Instagram ↗
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <SiteFooter slot="footer" />
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-catering-form]');
+  if (form) {
+    const endpoint = (form.dataset.formEndpoint || '').trim();
+    const contactEmail = (form.dataset.contactEmail || '').trim();
+    const summaryBox = form.querySelector<HTMLElement>('[data-cat-summary]');
+    const summaryText = form.querySelector<HTMLElement>('[data-cat-text]');
+    const copyBtn = form.querySelector<HTMLButtonElement>('[data-cat-copy]');
+
+    let latestMessage = '';
+
+    if (!endpoint) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const name = String(data.get('name') || '').trim();
+        const email = String(data.get('email') || '').trim();
+        const date = String(data.get('date') || 'TBD').trim() || 'TBD';
+        const guests = String(data.get('guests') || '').trim();
+        const service = String(data.get('service') || '').trim();
+        const notes = String(data.get('notes') || '').trim() || '—';
+
+        latestMessage = [
+          'Got Chaii Event Inquiry',
+          `Name: ${name}`,
+          `Email: ${email}`,
+          `Event date: ${date}`,
+          `Estimated guests: ${guests}`,
+          `Service: ${service}`,
+          `Details: ${notes}`,
+        ].join('\n');
+
+        if (contactEmail) {
+          const subject = encodeURIComponent(`Got Chaii Catering Inquiry — ${name} (${date})`);
+          const body = encodeURIComponent(latestMessage);
+          window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
+          return;
+        }
+
+        if (summaryText) summaryText.textContent = latestMessage;
+        if (summaryBox) summaryBox.hidden = false;
+      });
+    }
+
+    copyBtn?.addEventListener('click', async () => {
+      if (!latestMessage) return;
+      try {
+        await navigator.clipboard.writeText(latestMessage);
+        copyBtn.textContent = 'Copied! Paste into DM';
+        window.setTimeout(() => {
+          copyBtn.textContent = 'Copy inquiry details';
+        }, 2200);
+      } catch {
+        // Leave text block visible for manual copy.
+      }
+    });
+  }
+</script>
+
+<style>
+  .cat-hero {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .cat-hero__inner {
+    max-width: 58ch;
+  }
+
+  .cat-hero__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--burnt-orange-text);
+    margin-block-end: var(--space-xs);
+  }
+
+  .cat-hero__title {
+    font-size: clamp(2.8rem, 6.5vw, 5rem);
+    margin-block-end: var(--space-s);
+  }
+
+  .cat-hero__lede {
+    font-size: var(--step-1);
+    margin-block-end: var(--space-l);
+  }
+
+  .cat-hero__cta {
+    display: inline-block;
+    background: var(--raspberry);
+    color: var(--cream-light);
+    text-decoration: none;
+    font-weight: 800;
+    padding: 0.8em 1.6em;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--raspberry);
+    transition: transform 0.18s ease, background-color 0.18s ease;
+  }
+
+  .cat-hero__cta:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+
+  .formats__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--foam);
+    margin-block-end: var(--space-xs);
+  }
+
+  .formats__title {
+    font-size: var(--step-3);
+    margin-block-end: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .formats__grid {
+    padding: 0;
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .fmt-card {
+    background: var(--cream-light);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: var(--radius-l);
+    padding: clamp(1.35rem, 3vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .fmt-card__num {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 0.9;
+    color: var(--raspberry);
+  }
+
+  .fmt-card__h {
+    font-size: var(--step-2);
+    line-height: 1.08;
+  }
+
+  .fmt-card p {
+    font-size: var(--step--1);
+  }
+
+  .inquire__inner {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 880px) {
+    .inquire__inner {
+      grid-template-columns: 0.85fr 1.15fr;
+    }
+  }
+
+  .inquire__eyebrow {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--raspberry);
+    margin-block-end: var(--space-xs);
+  }
+
+  .inquire__title {
+    font-size: var(--step-3);
+    margin-block-end: var(--space-s);
+  }
+
+  .inquire__lede {
+    font-size: var(--step-0);
+    margin-block-end: var(--space-m);
+  }
+
+  .inquire__alt {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .inquire__alt a {
+    color: var(--indigo);
+    font-weight: 800;
+  }
+
+  .cat-form {
+    background: var(--cream);
+    border: 3px solid var(--ink);
+    border-radius: var(--radius-l);
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .field-row {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  @media (min-width: 580px) {
+    .field-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-s);
+    border: 2px solid var(--ink);
+    background: var(--cream-light);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .cat-submit {
+    align-self: flex-start;
+    background: var(--indigo);
+    color: var(--cream-light);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 0.8em 1.6em;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.18s ease;
+  }
+
+  .cat-submit:hover {
+    background: var(--raspberry);
+    transform: translateY(-2px);
+  }
+
+  .cat-summary {
+    margin-block-start: var(--space-s);
+    padding: var(--space-m);
+    border-radius: var(--radius-m);
+    border: 2px dashed var(--ink);
+    background: var(--cream-light);
+  }
+
+  .cat-summary[hidden] {
+    display: none;
+  }
+
+  .cat-summary__title {
+    font-weight: 800;
+    font-size: var(--step--1);
+    margin-block-end: 0.5rem;
+  }
+
+  .cat-summary__text {
+    white-space: pre-wrap;
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    background: var(--cream);
+    padding: 0.8rem;
+    border-radius: var(--radius-s);
+    margin-block-end: var(--space-s);
+  }
+
+  .cat-summary__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .cat-copy-btn {
+    background: var(--raspberry);
+    color: var(--cream-light);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 0.55em 1.2em;
+    font-size: var(--step--1);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .cat-dm-link {
+    font-size: var(--step--1);
+    font-weight: 800;
+    color: var(--indigo);
+  }
+</style>

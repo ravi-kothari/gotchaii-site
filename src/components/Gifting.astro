@@ -45,6 +45,18 @@ const giftShop = resolveShopHref(base, 'gift-box', '#find-us');
             <span class="gift__price">{storeConfig.giftBoxPrice}</span>
           )
         }
+        {
+          storeConfig.eGiftCardUrl.trim() && (
+            <a
+              class="gift__card-link"
+              href={storeConfig.eGiftCardUrl.trim()}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Send an eGift card <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
       </div>
     </div>
 
@@ -147,6 +159,23 @@ const giftShop = resolveShopHref(base, 'gift-box', '#find-us');
     font-weight: 800;
     font-size: var(--step-1);
     color: var(--foam);
+  }
+
+  .gift__card-link {
+    display: inline-block;
+    border: 2px solid var(--foam);
+    color: var(--foam);
+    text-decoration: none;
+    font-weight: 700;
+    padding: 0.72em 1.35em;
+    border-radius: var(--radius-pill);
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  }
+
+  .gift__card-link:hover {
+    background: var(--foam);
+    color: var(--ink);
+    transform: translateY(-2px);
   }
 
   .gift__figure {

@@ -1,46 +1,160 @@
 ---
-/*
-  Scrolling ticker of market details. Motion earns its place here: the message
-  that matters most commercially is where to find the stall, and a ticker gives
-  it presence without a whole section.
+import promo from '../data/promo.json';
 
-  The track is duplicated so the loop is seamless; the copy is aria-hidden so
-  screen readers hear the list once, not twice.
+/*
+  Top announcement strip controlled by src/data/promo.json.
+  - When banner.enabled is true: displays a clean static announcement bar with
+    optional badge, copyable coupon code, and CTA link.
+  - When banner.enabled is false: falls back to the scrolling market ticker.
 */
-const items = [
-  'Every Sunday · 9am–1pm',
-  'Meadowview Farmers Market, Sacramento',
-  'Whole spices, small batches',
-  'Come say chaii',
-];
+const { banner, marqueeItems } = promo;
+const isExternal = /^https?:\/\//i.test(banner.ctaHref || '');
+const base = import.meta.env.BASE_URL;
+const resolvedCtaHref =
+  !banner.ctaHref || isExternal
+    ? banner.ctaHref
+    : `${base.replace(/\/$/, '')}/${banner.ctaHref.replace(/^\//, '')}`;
 ---
 
-<div class="marquee" role="region" aria-label="Market hours and location">
-  <div class="marquee__track">
-    <ul class="marquee__list" role="list">
-      {
-        items.map((item) => (
-          <li class="marquee__item">
-            {item}
-            <span class="marquee__dot" aria-hidden="true">✦</span>
-          </li>
-        ))
+{
+  banner.enabled ? (
+    <div class="promo-bar" role="region" aria-label="Announcement">
+      <div class="wrap promo-bar__inner">
+        {banner.badge && <span class="promo-bar__badge">{banner.badge}</span>}
+        <p class="promo-bar__msg">{banner.message}</p>
+
+        {banner.code && (
+          <button
+            class="promo-bar__code"
+            type="button"
+            data-copy-code={banner.code}
+            aria-label={`Copy discount code ${banner.code}`}
+          >
+            <span data-code-label>{banner.code}</span>
+          </button>
+        )}
+
+        {banner.ctaLabel && resolvedCtaHref && (
+          <a
+            class="promo-bar__cta"
+            href={resolvedCtaHref}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+          >
+            {banner.ctaLabel} <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </div>
+  ) : (
+    <div class="marquee" role="region" aria-label="Market hours and location">
+      <div class="marquee__track">
+        <ul class="marquee__list" role="list">
+          {marqueeItems.map((item) => (
+            <li class="marquee__item">
+              {item}
+              <span class="marquee__dot" aria-hidden="true">✦</span>
+            </li>
+          ))}
+        </ul>
+        <ul class="marquee__list" role="list" aria-hidden="true">
+          {marqueeItems.map((item) => (
+            <li class="marquee__item">
+              {item}
+              <span class="marquee__dot">✦</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  const codeBtn = document.querySelector<HTMLButtonElement>('[data-copy-code]');
+  if (codeBtn) {
+    const code = codeBtn.dataset.copyCode || '';
+    const label = codeBtn.querySelector<HTMLElement>('[data-code-label]');
+    codeBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        if (label) label.textContent = 'Copied!';
+        window.setTimeout(() => {
+          if (label) label.textContent = code;
+        }, 1800);
+      } catch {
+        // Fallback: leave code visible for manual copy.
       }
-    </ul>
-    <ul class="marquee__list" role="list" aria-hidden="true">
-      {
-        items.map((item) => (
-          <li class="marquee__item">
-            {item}
-            <span class="marquee__dot">✦</span>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-</div>
+    });
+  }
+</script>
 
 <style>
+  .promo-bar {
+    background: var(--indigo);
+    color: var(--cream-light);
+    border-block-end: 2px solid var(--ink);
+    padding-block: 0.55rem;
+  }
+
+  .promo-bar__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.9rem;
+    text-align: center;
+  }
+
+  .promo-bar__badge {
+    display: inline-block;
+    background: var(--foam);
+    color: var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 0.16em 0.7em;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .promo-bar__msg {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .promo-bar__code {
+    background: transparent;
+    color: var(--cream-light);
+    border: 1.5px dashed var(--foam);
+    border-radius: var(--radius-s);
+    padding: 0.18em 0.65em;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .promo-bar__code:hover {
+    background: var(--foam);
+    color: var(--ink);
+  }
+
+  .promo-bar__cta {
+    color: var(--cream-light);
+    font-size: var(--step--1);
+    font-weight: 800;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+  }
+
+  .promo-bar__cta:hover {
+    color: var(--foam);
+  }
+
   .marquee {
     background: var(--indigo);
     color: var(--cream-light);
@@ -89,12 +203,10 @@ const items = [
       transform: translateX(0);
     }
     to {
-      /* Exactly one list-width, so the duplicate lands seamlessly. */
       transform: translateX(-50%);
     }
   }
 
-  /* Honour reduced-motion by stopping the loop rather than hiding the content. */
   @media (prefers-reduced-motion: reduce) {
     .marquee__track {
       animation: none;

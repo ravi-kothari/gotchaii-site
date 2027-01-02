@@ -1,0 +1,16 @@
+{
+  "banner": {
+    "enabled": true,
+    "badge": "Free Shipping",
+    "message": "Free US shipping on orders $45+ (4 blends)",
+    "code": "",
+    "ctaLabel": "Shop blends",
+    "ctaHref": "https://gotchaii.square.site"
+  },
+  "marqueeItems": [
+    "Every Sunday · 9am–1pm",
+    "Meadowview Farmers Market, Sacramento",
+    "Free US shipping on orders $45+",
+    "Whole spices, small batches"
+  ]
+}

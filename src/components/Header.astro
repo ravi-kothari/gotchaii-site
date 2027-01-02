@@ -16,14 +16,18 @@ const shop = resolveShopHref(base, undefined, '#blends');
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isActivePage = (route: string) => {
   const target = path(route).replace(/\/+$/, '') || '/';
+  if (route === '/blog') {
+    return currentPath === target || currentPath.startsWith(`${target}/`);
+  }
   return currentPath === target;
 };
 
 const links = [
   { label: 'Blends', href: path('/#blends'), route: null },
   { label: 'Menu', href: path('/menu'), route: '/menu' },
-  { label: 'Accessories', href: path('/#accessories'), route: null },
-  { label: 'How to brew', href: path('/brew'), route: '/brew' },
+  { label: 'Brew', href: path('/brew'), route: '/brew' },
+  { label: 'Catering', href: path('/catering'), route: '/catering' },
+  { label: 'Journal', href: path('/blog'), route: '/blog' },
   { label: 'Find us', href: path('/#find-us'), route: null },
 ];
 ---

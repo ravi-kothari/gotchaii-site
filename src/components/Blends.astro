@@ -22,7 +22,8 @@ const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`
       <h2 class="blends__title">A chaii for every vibe.</h2>
       <p class="blends__lede">
         Bold, floral, grounding or bright — whole spices and botanicals, blended
-        in small batches. <strong>Every blend {storeConfig.blendPrice}.</strong>
+        in small batches. <strong>Every blend {storeConfig.blendPrice}.</strong>{' '}
+        Free US shipping on orders $45+.
       </p>
     </header>
 
@@ -70,6 +71,12 @@ const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`
         })
       }
     </ul>
+
+    <p class="blends__quiz">
+      <a href={path('/quiz')}>
+        Not sure which blend fits your mood? Take the 30-second chaii quiz <span aria-hidden="true">→</span>
+      </a>
+    </p>
   </div>
 </section>
 
@@ -223,5 +230,23 @@ const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`
 
   .tile__link--buy {
     color: var(--raspberry);
+  }
+
+  .blends__quiz {
+    margin-block-start: clamp(1.75rem, 4vw, 2.5rem);
+    text-align: center;
+  }
+
+  .blends__quiz a {
+    display: inline-block;
+    color: var(--cream-light);
+    font-weight: 700;
+    font-size: var(--step-0);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .blends__quiz a:hover {
+    color: var(--foam);
   }
 </style>
