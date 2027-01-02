@@ -86,7 +86,7 @@ jobs:
         run: |
           URL='${{ needs.deploy.outputs.page_url }}'
           [ -n "$URL" ] || URL="${{ steps.deployment.outputs.page_url }}"
-          [ -n "$URL" ] || URL="https://ravi-kothari.github.io/gotchaii-site/"
+          [ -n "$URL" ] || URL="https://gotchaii.com/"
           echo "Checking $URL"
           sleep 10
           HTML=$(curl -fsSL --retry 5 --retry-delay 6 --retry-all-errors "$URL")
