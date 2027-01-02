@@ -12,6 +12,9 @@ import darjeelingRoyale from '../assets/darjeeling-royale.png';
 */
 export const storeConfig = {
   squareStoreUrl: 'https://gotchaii.square.site',
+  // Optional hero video slot: drop e.g. hero-blends.mp4 into public/videos/
+  // and set '/videos/hero-blends.mp4' here to replace the moving blend reel.
+  heroVideoUrl: '',
   blendPrice: '$12.99',
   giftBoxPrice: '$14.99',
   productUrls: {

@@ -1,13 +1,45 @@
 ---
 import { Image } from 'astro:assets';
-import cafeDrinks from '../assets/cafe-drinks.png';
 import Cityscape from './Cityscape.astro';
-import { resolveShopHref } from '../data/store';
+import { blends, storeConfig, resolveShopHref } from '../data/store';
 
 // Hand-written links are not rewritten for `base` — prefix them explicitly.
 const base = import.meta.env.BASE_URL;
 const menuHref = `${base.replace(/\/$/, '')}/menu`;
 const shop = resolveShopHref(base, undefined, '#blends');
+
+// Open on the flagship Bollywood Masala blend, then rotate through the rest.
+const heroOrder = [
+  'bollywood-masala',
+  'mystic-blue',
+  'immunity-gold',
+  'autumn-breeze',
+  'darjeeling-royale',
+];
+const heroBlends = [
+  ...heroOrder
+    .map((slug) => blends.find((b) => b.slug === slug))
+    .filter((b): b is (typeof blends)[number] => Boolean(b)),
+  ...blends.filter((b) => !heroOrder.includes(b.slug)),
+];
+
+const firstBlend = heroBlends[0];
+const firstShop = resolveShopHref(base, firstBlend.slug, '#blends');
+const heroVideo = storeConfig.heroVideoUrl.trim();
+const heroVideoSrc =
+  heroVideo && !/^https?:\/\//i.test(heroVideo)
+    ? `${base.replace(/\/$/, '')}/${heroVideo.replace(/^\//, '')}`
+    : heroVideo;
+
+const slideMeta = heroBlends.map((b) => {
+  const link = resolveShopHref(base, b.slug, '#blends');
+  return {
+    name: b.name,
+    kicker: b.kicker,
+    href: link.href,
+    external: link.external,
+  };
+});
 ---
 
 <section class="hero">
@@ -38,19 +70,105 @@ const shop = resolveShopHref(base, undefined, '#blends');
       </div>
     </div>
 
-    <figure class="hero__figure">
-      <Image
-        src={cafeDrinks}
-        alt="Three iced chaii drinks on a terracotta surface: a layered mango masala, a vivid blue butterfly-pea infusion with lime, and a rose-topped masala cold foam."
-        widths={[480, 768, 1100, 1448]}
-        sizes="(max-width: 900px) 92vw, 52vw"
-        loading="eager"
-        fetchpriority="high"
-        class="hero__img"
-      />
-      <figcaption class="hero__tag">
-        Mango Masala · Mystic Blue · Masala Cold Foam
-      </figcaption>
+    <figure class="hero__figure" data-hero-reel={!heroVideo ? 'true' : undefined}>
+      <div class="hero__stage">
+        {
+          heroVideo ? (
+            <>
+              <video
+                class="hero__video"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                poster={firstBlend.img.src}
+                data-hero-video
+              >
+                <source src={heroVideoSrc} />
+              </video>
+              <div class="hero__hud hero__hud--video">
+                <button
+                  class="hero__toggle"
+                  type="button"
+                  data-hero-video-toggle
+                  aria-label="Pause hero video"
+                >
+                  <span aria-hidden="true">❚❚</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {heroBlends.map((b, i) => (
+                <div
+                  class={`hero__slide ${i === 0 ? 'is-active' : ''}`}
+                  data-hero-slide={i}
+                  aria-hidden={i === 0 ? 'false' : 'true'}
+                >
+                  <Image
+                    src={b.img}
+                    alt={b.alt}
+                    widths={[380, 560, 768]}
+                    sizes="(max-width: 900px) 88vw, 460px"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : undefined}
+                    class="hero__img"
+                  />
+                </div>
+              ))}
+
+              <div class="hero__hud">
+                <div class="hero__dots" role="tablist" aria-label="Featured chaii blends">
+                  {heroBlends.map((b, i) => (
+                    <button
+                      class={`hero__dot ${i === 0 ? 'is-active' : ''}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={i === 0 ? 'true' : 'false'}
+                      aria-label={`Show ${b.name}`}
+                      data-hero-dot={i}
+                    >
+                      <span class="hero__dot-fill" aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  class="hero__toggle"
+                  type="button"
+                  data-hero-toggle
+                  aria-label="Pause blend slideshow"
+                >
+                  <span class="hero__toggle-icon" aria-hidden="true">❚❚</span>
+                </button>
+              </div>
+            </>
+          )
+        }
+      </div>
+
+      {
+        !heroVideo && (
+          <figcaption
+            class="hero__caption"
+            data-hero-meta={JSON.stringify(slideMeta)}
+          >
+            <span class="hero__caption-text" data-hero-label>
+              <strong>{firstBlend.name}</strong> · {firstBlend.kicker}
+            </span>
+            <a
+              class="hero__caption-buy"
+              href={firstShop.href}
+              target={firstShop.external ? '_blank' : undefined}
+              rel={firstShop.external ? 'noopener noreferrer' : undefined}
+              data-hero-buy
+            >
+              Buy {storeConfig.blendPrice} <span aria-hidden="true">→</span>
+            </a>
+          </figcaption>
+        )
+      }
     </figure>
   </div>
 
@@ -58,10 +176,172 @@ const shop = resolveShopHref(base, undefined, '#blends');
   <Cityscape class="hero__city" color="var(--ink)" opacity={0.13} />
 </section>
 
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const videoToggle = document.querySelector<HTMLButtonElement>('[data-hero-video-toggle]');
+  if (video && videoToggle) {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      video.pause();
+      videoToggle.textContent = '▶';
+      videoToggle.setAttribute('aria-label', 'Play hero video');
+    }
+    videoToggle.addEventListener('click', () => {
+      if (video.paused) {
+        video.play().catch(() => {});
+        videoToggle.textContent = '❚❚';
+        videoToggle.setAttribute('aria-label', 'Pause hero video');
+      } else {
+        video.pause();
+        videoToggle.textContent = '▶';
+        videoToggle.setAttribute('aria-label', 'Play hero video');
+      }
+    });
+  }
+
+  const reel = document.querySelector<HTMLElement>('[data-hero-reel]');
+  if (reel) {
+    const slides = Array.from(reel.querySelectorAll<HTMLElement>('[data-hero-slide]'));
+    const dots = Array.from(reel.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
+    const toggleBtn = reel.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+    const toggleIcon = reel.querySelector<HTMLElement>('.hero__toggle-icon');
+    const captionEl = reel.querySelector<HTMLElement>('[data-hero-meta]');
+    const labelEl = reel.querySelector<HTMLElement>('[data-hero-label]');
+    const buyEl = reel.querySelector<HTMLAnchorElement>('[data-hero-buy]');
+
+    interface SlideMeta {
+      name: string;
+      kicker: string;
+      href: string;
+      external: boolean;
+    }
+
+    let meta: SlideMeta[] = [];
+    try {
+      meta = JSON.parse(captionEl?.dataset.heroMeta || '[]');
+    } catch {
+      meta = [];
+    }
+
+    const INTERVAL_MS = 4500;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let userPaused = prefersReduced;
+    let hovered = false;
+    let timerId: number | null = null;
+
+    function syncToggleUi() {
+      if (!toggleBtn || !toggleIcon) return;
+      if (userPaused) {
+        toggleIcon.textContent = '▶';
+        toggleBtn.setAttribute('aria-label', 'Play blend slideshow');
+      } else {
+        toggleIcon.textContent = '❚❚';
+        toggleBtn.setAttribute('aria-label', 'Pause blend slideshow');
+      }
+    }
+
+    function updateCaption(index: number) {
+      const item = meta[index];
+      if (!item) return;
+      if (labelEl) {
+        const strong = document.createElement('strong');
+        strong.textContent = item.name;
+        labelEl.replaceChildren(strong, document.createTextNode(` · ${item.kicker}`));
+      }
+      if (buyEl) {
+        buyEl.href = item.href;
+        if (item.external) {
+          buyEl.target = '_blank';
+          buyEl.rel = 'noopener noreferrer';
+        } else {
+          buyEl.removeAttribute('target');
+          buyEl.removeAttribute('rel');
+        }
+      }
+    }
+
+    function goTo(index: number) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === current;
+        slide.classList.toggle('is-active', active);
+        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      dots.forEach((dot, i) => {
+        const active = i === current;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+        // Restart progress bar fill animation smoothly
+        if (active) {
+          dot.classList.remove('is-active');
+          void dot.offsetWidth;
+          dot.classList.add('is-active');
+        }
+      });
+      updateCaption(current);
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      reel?.classList.toggle('is-paused', userPaused || hovered);
+      if (userPaused || hovered || slides.length < 2) return;
+      timerId = window.setInterval(() => {
+        goTo(current + 1);
+      }, INTERVAL_MS);
+    }
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        goTo(i);
+        startTimer();
+      });
+    });
+
+    toggleBtn?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      syncToggleUi();
+      startTimer();
+    });
+
+    reel.addEventListener('mouseenter', () => {
+      hovered = true;
+      startTimer();
+    });
+
+    reel.addEventListener('mouseleave', () => {
+      hovered = false;
+      startTimer();
+    });
+
+    reel.addEventListener('focusin', () => {
+      hovered = true;
+      startTimer();
+    });
+
+    reel.addEventListener('focusout', (e) => {
+      if (!reel.contains(e.relatedTarget as Node | null)) {
+        hovered = false;
+        startTimer();
+      }
+    });
+
+    syncToggleUi();
+    startTimer();
+  }
+</script>
+
 <style>
   .hero {
     background: var(--cream);
-    padding-block-start: clamp(2rem, 6vw, 4.5rem);
+    padding-block-start: clamp(2rem, 6vw, 4.25rem);
   }
 
   .hero__inner {
@@ -71,16 +351,13 @@ const shop = resolveShopHref(base, undefined, '#blends');
     padding-block-end: clamp(2.5rem, 5vw, 4rem);
   }
 
-  /* Grid and flex children default to min-width:auto, so a long word like
-     "personality." can force the track wider than the viewport. This is what
-     caused horizontal overflow on narrow screens. */
   .hero__inner > * {
     min-width: 0;
   }
 
   @media (min-width: 900px) {
     .hero__inner {
-      grid-template-columns: 1fr 1.05fr;
+      grid-template-columns: 1.08fr 0.92fr;
     }
   }
 
@@ -95,8 +372,6 @@ const shop = resolveShopHref(base, undefined, '#blends');
 
   .hero__title {
     font-family: var(--font-display);
-    /* Scales from the container, not the viewport, so the headline cannot
-       outgrow its column. Capped below --step-5 for the same reason. */
     font-size: clamp(2.6rem, 11cqi, 5.6rem);
     line-height: 0.9;
     letter-spacing: -0.015em;
@@ -112,9 +387,6 @@ const shop = resolveShopHref(base, undefined, '#blends');
     display: block;
   }
 
-  /* The single typographic flourish: "Big" in raspberry italic — the one place
-     on the page where the accent colour carries display type. The colour is
-     lifted from the Mystic Blue label. */
   .hero__title em {
     font-style: italic;
     color: var(--raspberry);
@@ -167,25 +439,196 @@ const shop = resolveShopHref(base, undefined, '#blends');
 
   .hero__figure {
     margin: 0;
+    width: 100%;
+    max-width: 460px;
+    justify-self: center;
+  }
+
+  .hero__stage {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    border-radius: var(--radius-l);
+    border: 3px solid var(--ink);
+    overflow: hidden;
+    background: var(--ink);
+    box-shadow: 0 12px 0 -4px rgba(30, 26, 23, 0.22);
+  }
+
+  .hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease;
+  }
+
+  .hero__slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .hero__img {
     width: 100%;
-    height: auto;
-    border-radius: var(--radius-l);
-    /* A defined edge rather than a photo floating free — echoes the bordered
-       label panel on every box. */
-    border: 3px solid var(--ink);
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1) translate3d(0, 0, 0);
   }
 
-  .hero__tag {
+  .hero__slide.is-active .hero__img {
+    animation: kenburns 5s linear forwards;
+  }
+
+  .hero__figure.is-paused .hero__slide.is-active .hero__img {
+    animation-play-state: paused;
+  }
+
+  @keyframes kenburns {
+    from {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.07) translate3d(0, -1.5%, 0);
+    }
+  }
+
+  .hero__hud {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding: 2rem 0.95rem 0.85rem;
+    background: linear-gradient(to top, rgba(30, 26, 23, 0.65), transparent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    z-index: 2;
+  }
+
+  .hero__hud--video {
+    justify-content: flex-end;
+    background: none;
+    padding: 0.85rem;
+  }
+
+  .hero__dots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1;
+  }
+
+  .hero__dot {
+    position: relative;
+    height: 5px;
+    flex: 1;
+    max-width: 52px;
+    border: 0;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(252, 247, 239, 0.42);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .hero__dot-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--cream-light);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .hero__dot.is-active .hero__dot-fill {
+    animation: progress 4.5s linear forwards;
+  }
+
+  .hero__figure.is-paused .hero__dot.is-active .hero__dot-fill {
+    animation-play-state: paused;
+    transform: scaleX(1);
+  }
+
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .hero__toggle {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid rgba(252, 247, 239, 0.75);
+    background: rgba(30, 26, 23, 0.62);
+    color: var(--cream-light);
+    font-size: 0.68rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .hero__toggle:hover {
+    background: var(--ink);
+    transform: scale(1.06);
+  }
+
+  .hero__caption {
     margin-block-start: var(--space-s);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    padding-inline: 0.25rem;
+  }
+
+  .hero__caption-text {
     font-family: var(--font-accent);
     font-size: var(--step-0);
-    opacity: 0.7;
-    text-align: center;
+    color: var(--ink);
   }
 
-  /* Opacity is passed as a prop — see Cityscape.astro for why a scoped class
-     cannot reach into a child component. */
+  .hero__caption-text strong {
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: var(--step--1);
+  }
+
+  .hero__caption-buy {
+    font-size: var(--step--1);
+    font-weight: 800;
+    color: var(--raspberry);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    white-space: nowrap;
+  }
+
+  .hero__caption-buy:hover {
+    color: var(--indigo);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__slide.is-active .hero__img {
+      animation: none;
+      transform: none;
+    }
+    .hero__dot.is-active .hero__dot-fill {
+      animation: none;
+      transform: scaleX(1);
+    }
+  }
 </style>
