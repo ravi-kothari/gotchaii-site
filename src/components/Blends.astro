@@ -103,14 +103,16 @@ const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`
   }
 
   .blends__grid {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: clamp(1rem, 2.5vw, 1.75rem);
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     margin: 0;
     padding: 0;
   }
 
   .tile {
+    flex: 0 1 100%;
     background: var(--cream-light);
     color: var(--ink);
     border-radius: var(--radius-l);
@@ -119,6 +121,19 @@ const path = (p: string) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`
     flex-direction: column;
     border: 3px solid var(--ink);
     transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  @media (min-width: 600px) {
+    .tile {
+      flex: 0 1 calc(50% - 1rem);
+    }
+  }
+
+  @media (min-width: 980px) {
+    .tile {
+      flex: 0 1 calc(33.333% - 1.25rem);
+      max-width: 390px;
+    }
   }
 
   .tile:hover {

@@ -2,6 +2,7 @@ import bollywoodMasala from '../assets/bollywood-masala.jpg';
 import mysticBlue from '../assets/mystic-blue.jpg';
 import immunityGold from '../assets/immunity-gold.jpg';
 import autumnBreeze from '../assets/autumn-breeze.jpg';
+import darjeelingRoyale from '../assets/darjeeling-royale.png';
 
 export interface BrewStep {
   number: string;
@@ -239,5 +240,56 @@ export const brewGuides: BrewGuide[] = [
       'Steep double-strength for 5 minutes, strain over ice, and top with chilled water or a splash of apple cider for an autumn iced refresher.',
     proTip:
       'Want it extra bold? Give it a 2-minute gentle simmer on the stovetop with milk for an apple-cinnamon latte feel.',
+  },
+  {
+    slug: 'darjeeling-royale',
+    name: 'Darjeeling Royale',
+    kicker: 'The bright garden classic',
+    methodTag: 'Delicate hot or iced steep',
+    time: '3–4 min',
+    ratio: '1 tsp per 8 oz cup',
+    yield: '1 bright cup',
+    caffeine: 'Caffeinated',
+    img: darjeelingRoyale,
+    alt: 'Darjeeling Royale package beside a warm cup of amber Darjeeling black tea and loose leaves.',
+    videoUrl: '',
+    videoCaption: '',
+    ingredients: [
+      '8 oz filtered water just off the boil (195–200°F)',
+      '1 tsp Darjeeling Royale orthodox black tea',
+      'Optional: fresh lemon twist or touch of honey',
+      'Optional: fresh lemonade or peach slice for iced pours',
+    ],
+    steps: [
+      {
+        number: '01',
+        title: 'Heat water just under boiling',
+        detail:
+          'Bring fresh water to a boil and let it rest off the heat for 45–60 seconds so it settles around 195–200°F — gentle heat protects the delicate floral aroma.',
+      },
+      {
+        number: '02',
+        title: 'Warm your cup & add leaves',
+        detail:
+          'Rinse your teapot or mug with hot water, then add 1 teaspoon of whole-leaf Darjeeling Royale into an infuser or strainer.',
+      },
+      {
+        number: '03',
+        title: 'Steep 3–4 minutes',
+        detail:
+          'Pour the water over the leaves and steep uncovered for 3–4 minutes until the liquor glows bright amber-gold. Taste at 3 minutes so it stays crisp and smooth.',
+      },
+      {
+        number: '04',
+        title: 'Strain & enjoy bright',
+        detail:
+          'Remove the leaves promptly to avoid over-steeping. Sip plain to catch the light muscatel notes, or add a tiny twist of lemon or drop of honey.',
+      },
+    ],
+    icedLabel: 'Iced Darjeeling lemonade',
+    icedNote:
+      'Steep double-strength for 4 minutes, chill completely over a tall glass of ice, and top with fresh lemonade or a splash of peach and ginger for a crisp refresher.',
+    proTip:
+      'Orthodox Darjeeling shines brightest on its own without heavy milk — keep the water just under a rolling boil so the floral muscatel notes stay sweet instead of brisk.',
   },
 ];

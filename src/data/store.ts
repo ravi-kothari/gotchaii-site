@@ -2,6 +2,7 @@ import mysticBlue from '../assets/mystic-blue.jpg';
 import immunityGold from '../assets/immunity-gold.jpg';
 import bollywoodMasala from '../assets/bollywood-masala.jpg';
 import autumnBreeze from '../assets/autumn-breeze.jpg';
+import darjeelingRoyale from '../assets/darjeeling-royale.png';
 
 /*
   Central store configuration.
@@ -102,5 +103,15 @@ export const blends: Blend[] = [
     desc: 'Black tea, apple and cinnamon wrapped in a warm, comforting blend.',
     img: autumnBreeze,
     alt: 'Autumn Breeze package beside a bowl of tea with cinnamon and dried apple.',
+  },
+  {
+    slug: 'darjeeling-royale',
+    name: 'Darjeeling Royale',
+    kicker: 'The bright garden classic',
+    note: 'Orthodox black tea · 100g',
+    caffeine: 'Caffeinated',
+    desc: 'A crisp, aromatic Darjeeling black tea — bright, floral, and effortless hot or over ice.',
+    img: darjeelingRoyale,
+    alt: 'Darjeeling Royale package beside a warm cup of amber Darjeeling black tea and loose leaves.',
   },
 ];
